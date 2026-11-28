@@ -206,8 +206,7 @@
     sed 's/Zotu/ASV_/g' temp/zotus.fa > temp/otus.fa
     head -n 2 temp/otus.fa
 
-    #
-Method 3: When the data is too large to use usearch, consider the alternative vsearch method as described in "Common Issue 3"
+    #Method 3: When the data is too large to use usearch, consider the alternative vsearch method as described in "Common Issue 3"
 
 ### 4.3 Perform reference-based chimera detection.
 
@@ -321,16 +320,16 @@ Method 3: When the data is too large to use usearch, consider the alternative vs
     cat result/otutab_rare.stat
 
 
-## 6. alpha (α) diversity
+## 6. Alpha (α) diversity
 
-### 6.1. calculate alpha (α) diversity
+### 6.1. Calculate alpha (α) diversity
 
     # Use USEARCH to calculate 14 alpha diversity indices (don't use Chao1 if you make a mistake
     #details in http://www.drive5.com/usearch/manual/alpha_metrics.html
     usearch -alpha_div result/otutab_rare.txt \
       -output result/alpha/alpha.txt
 
-### 6.2. calculate rarefaction richness
+### 6.2. Calculate rarefaction richness
 
     #Dilution Curve: Take the number of OTUs (Operational Taxonomic Units) from sequences ranging from 1% to 100%, with non-replacement sampling each time.
     #Rarefaction from 1%, 2% .. 100% in richness (observed OTUs)-method without_replacement https://drive5.com/usearch/manual/cmd_otutab_subsample.html
@@ -477,7 +476,7 @@ Method 3: When the data is too large to use usearch, consider the alternative vs
       --group Group --output result/alpha/ \
       --width 89 --height 59
 
-### 1.2  Dilution curve
+### 1.2 Rarefaction curve
 
     Rscript ${db}/script/alpha_rare_curve.R \
       --input result/alpha/alpha_rare.txt --design result/metadata.txt \
@@ -519,7 +518,7 @@ Method 3: When the data is too large to use usearch, consider the alternative vs
     # - [Plot the correlation coefficient matrix corrplot](http://mp.weixin.qq.com/s/H4_2_vb2w_njxPziDzV4HQ)
     # - [Correlation matrix visualization ggcorrplot](http://mp.weixin.qq.com/s/AEfPqWO3S0mRnDZ_Ws9fnw)
 
-### 2.2 Primary coordinate analysis PCoA
+### 2.2 Principal coordinate analysis (PCoA)
 
     # Input file, choose grouping, output file, image size in mm, and statistical results in beta_pcoa_stat.txt
     Rscript ${db}/script/beta_pcoa.R \
@@ -533,7 +532,7 @@ Method 3: When the data is too large to use usearch, consider the alternative vs
       --output result/beta/bray_curtis.pcoa.label.pdf
     mv beta_pcoa_stat.txt result/beta/
       
-### 2.3 Constrained Principal Coordinates Analysis CPCoA
+### 2.3 Constrained Principal Coordinates Analysis (CPCoA)
 
     Rscript ${db}/script/beta_cpcoa.R \
       --input result/beta/bray_curtis.txt --design result/metadata.txt \
@@ -590,7 +589,7 @@ Method 3: When the data is too large to use usearch, consider the alternative vs
 
 # 24、Comparison of differences
 
-## 1. R language difference analysis
+## 1. R difference analysis
 
 ### 1.1 Comparison of differences 
 
@@ -606,9 +605,9 @@ Method 3: When the data is too large to use usearch, consider the alternative vs
     # Common error: Error in file(file, ifelse(append, "a", "w")): Unable to open link Calls: write.table -> file
     # Solution: The output directory does not exist, just create a directory
 
-### 1.2 Volcano map
+### 1.2 Volcano plot
 
-    #Enter compare. As a result of R, output volcano map with data labels, you can specify the image size
+    #Enter compare. As a result of R, output volcano plot with data labels, you can specify the image size
     Rscript ${db}/script/compare_volcano.R \
       --input result/compare/${compare}.txt \
       --output result/compare/${compare}.volcano.pdf \
