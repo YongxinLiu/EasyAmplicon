@@ -18,11 +18,14 @@
     mkdir -p $wd && cd ${wd}
     mkdir -p seq result temp
 
-    # 在git bash下初始化
-    wd=/d/amplicon/nanopore
-    db=/d/EasyMicrobiome
-    PATH=$PATH:${db}/win
-    cd ${wd}
+    # Git Bash only. Do not run with the Linux block above.
+    # Comment out the Linux block first, then uncomment the lines below.
+    # 仅 Git Bash 使用，不要和上面的 Linux 初始化一起运行。
+    # 先注释掉 Linux 块，再取消下面几行的注释。
+    # wd=/d/amplicon/nanopore
+    # db=/d/EasyMicrobiome
+    # PATH=$PATH:${db}/win
+    # cd ${wd}
 
 ## 1. Start files起始文件
 
@@ -218,7 +221,7 @@
 
     # Note: Switch from Git Bash to Linux Bash
     # 注意将gitbash切换为linux bash
-    conda activate easyAmplicon2
+    conda activate easyamplicon2
     # Filter sequences, remove adapters: "forward_primer...reverse_primer", takes about 10s
     # 过滤序列，去除接头："前向引物...反向引物",10s
     # cutadapt -g "AGAGTTTGATCCTGGCTCAG...TACGGYTACCTTGTTACGACTT" \
@@ -257,7 +260,7 @@
     # 方法2 Quality filtering with NanoFilt
     # # Note: Switch from Git Bash to Linux Bash
     # # 注意将gitbash切换为linux bash
-    # conda activate easyAmplicon2
+    # conda activate easyamplicon2
     # # 对 allfilter.fq 文件进行筛选，保留长度 1200-1800bp、质量 Q>=20、去掉前10bp，输出为 filtered.fa
     # # Filter the allfilter.fq file, keeping sequences with a length of 1200-1800 bp, quality Q>=20, and removing the first 10 bp. Output to filtered.fa.
     # cat temp/allfilter.fq | NanoFilt -l 1200 -q 20 --headcrop 10 --maxlength 1800 > temp/filtered.fa
@@ -323,7 +326,7 @@
 
 #     # Note: Switch to Linux Bash
 #     # 注意切换linux bash
-#     conda activate easyAmplicon2
+#     conda activate easyamplicon2
 # 
 # #### Step1 : Alignment with minimap2: 
 # #### 步骤1：使用minimap2进行比对
@@ -946,9 +949,9 @@
 
     # Switch to gitbash
     #切换gitbash
-    cd ${wd}/nanopore
+    cd ${wd}
     mkdir -p result/tree
-    cd ${wd}/nanopore/result/tree
+    cd ${wd}/result/tree
 
 ## Filter high-abundance/specified features筛选高丰度/指定的特征
 
