@@ -1,20 +1,20 @@
 [TOC]
 
-# 易扩增子EasyAmplicon 2
+# EasyAmplicon(易扩增子)
 
-    # 作者 Authors: 刘永鑫(Yong-Xin Liu), 陈同(Tong Chen), 罗豪(Hao Luo)等
-    # 版本 Version: v2.00
-    # 更新 Update: 2026-04-11
-    # 系统要求 System requirement: Windows 10+ / Mac OS 10.12+ / Ubuntu 20.04+
-    # 引文 Reference: Liu, et al. 2023. EasyAmplicon: An easy-to-use, open-source, reproducible, and community-based pipeline for amplicon data analysis in microbiome research. iMeta 2: e83. https://doi.org/10.1002/imt2.83
+    # Authors(作者): Yong-Xin Liu(刘永鑫), Tong Chen(陈同), Hao Luo(罗豪) et al.
+    # Version(版本): v2.2
+    # Update(更新): 2026-12-04
+    # System requirement(系统要求): Windows 10+ / Mac OS 10.12+ / Ubuntu 20.04+
+    # Reference(引文): Liu, et al. 2023. EasyAmplicon: An easy-to-use, open-source, reproducible, and community-based pipeline for amplicon data analysis in microbiome research. iMeta 2: e83. https://doi.org/10.1002/imt2.83
     # Yousuf, et al. 2024. Unveiling microbial communities with EasyAmplicon: A user-centric guide to perform amplicon sequencing data analysis. iMetaOmics 1: e42. https://doi.org/10.1002/imo2.42
     # Luo, et al. 2025. EasyAmplicon 2: Expanding PacBio and Nanopore Long Amplicon Sequencing Analysis Pipeline for Microbiome. Advanced Science 12: https://doi.org/10.1002/advs.202512447
 
-    # 设置工作(work directory, wd)和软件数据库(database, db)目录
-    # 添加环境变量，并进入工作目录 Add environmental variables and enter work directory
-    # **每次打开Rstudio必须运行下面4行 Run it**，可选替换${db}为EasyMicrobiome安装位置
+    # Set work directory (wd, 工作目录) & database (db, 数据库)
+    # Initial environmental variables and enter work directory(添加环境变量，并进入工作目录)
+    # **Rstudio open and Run the following 5 lines(打开必运行下面5行)**
     wd=/d/amplicon
-    db=/d/EasyMicrobiome
+    db=/d/db/EasyMicrobiome
     PATH=$PATH:${db}/win
     mkdir -p ${wd}
     cd ${wd}
