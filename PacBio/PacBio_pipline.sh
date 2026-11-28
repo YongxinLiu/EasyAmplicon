@@ -15,11 +15,14 @@
     mkdir -p $wd && cd ${wd}
     mkdir -p seq result temp 
 
-    # 在git bash下初始化
-    wd=/d/amplicon/pacbio
-    db=/d/EasyMicrobiome
-    PATH=$PATH:${db}/win
-    cd ${wd}
+    # Git Bash only. Do not run with the Linux block above.
+    # Comment out the Linux block first, then uncomment the lines below.
+    # 仅 Git Bash 使用，不要和上面的 Linux 初始化一起运行。
+    # 先注释掉 Linux 块，再取消下面几行的注释。
+    # wd=/d/amplicon/pacbio
+    # db=/d/EasyMicrobiome
+    # PATH=$PATH:${db}/win
+    # cd ${wd}
 
 ## 1. Start files起始文件
 
@@ -600,9 +603,9 @@
 
     # Switch to gitbash
     #切换gitbash
-    cd ${wd}/pacbio
+    cd ${wd}
     mkdir -p result/tree
-    cd ${wd}/pacbio/result/tree
+    cd ${wd}/result/tree
 
 ## Filter high-abundance/specified features
 ## 筛选高丰度/指定的特征

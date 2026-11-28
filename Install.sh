@@ -182,7 +182,7 @@ EasyAmplicon 2 依赖EasyMicrobiome，其包括众多脚本、软件和数据库
     conda-unpack
 
     # Method方法2.Direct installation直接安装
-    conda env create -f easyamplicon2.yaml
+    conda env create -f EasyAmplicon2.yaml
     conda activate easyamplicon2
 
     ## Method 3. Download and run with Singularity (recommended)
@@ -233,7 +233,7 @@ Emu: https://osf.io/56uf7/files/osfstorage
 
 ## 5. Add environment variables (optional) 添加环境变量
 
-    echo "export PATH=\"$PATH:${db}/amplicon2\"" >> ~/.bashrc
+    echo "export PATH=\"$PATH:${wd}/EasyMicrobiome/db/amplicon\"" >> ~/.bashrc
     echo "export PATH=\"$PATH:${soft}/bin\"" >> ~/.bashrc
     source ~/.bashrc
 
@@ -251,7 +251,7 @@ Emu: https://osf.io/56uf7/files/osfstorage
 
 ## 7. Reference 参考链接
 
-* [amplicon2 GitHub](https://github\.com/YongxinLiu/EasyAmplicon)
+* [amplicon2 GitHub](https://github.com/YongxinLiu/EasyAmplicon)
 * [QIIME2 Official Tutorial / 官方教程](https://docs.qiime2.org/)
 * [PICRUSt2 Documentation / 文档](https://github.com/picrust/picrust2/wiki)
 * [SILVA Database / 数据库](https://www.arb-silva.de/)

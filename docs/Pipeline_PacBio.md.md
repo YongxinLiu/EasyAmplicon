@@ -17,7 +17,7 @@ cd ${wd}
 ```
 激活 Conda 环境 / Activate the Conda environment:
 ```bash
-conda activate easyAmplicon2
+conda activate easyamplicon2
 ```
 
 - **元数据 / Metadata:** 准备 `result/metadata.txt`，至少包含 `SampleID` 与 `Description`。如需去掉 Windows 回车符：
