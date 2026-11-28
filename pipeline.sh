@@ -452,9 +452,6 @@
         --group Group --output result/alpha/ \
         --width 89 --height 59
     done
-    mv alpha_boxplot_TukeyHSD.txt result/alpha/
-    # 每个指数下两两比较的P值
-    cat result/alpha/alpha_boxplot_TukeyHSD.txt
 
     # Alpha多样性柱状图+标准差
     Rscript ${sd}/alpha_barplot.R --alpha_index richness \
@@ -462,14 +459,19 @@
       --group Group --output result/alpha/ \
       --width 89 --height 59
 
-### 1.2 稀释曲线
+    # 保存并查看统计
+    mv alpha_boxplot_TukeyHSD.txt result/alpha/
+    # 每个指数下两两比较的P值
+    cat result/alpha/alpha_boxplot_TukeyHSD.txt
+
+### 1.2 Rarefaction curve (稀释曲线)
 
     Rscript ${sd}/alpha_rare_curve.R \
       --input result/alpha/alpha_rare.txt --design result/metadata.txt \
       --group Group --output result/alpha/ \
       --width 120 --height 59
 
-### 1.3 多样性维恩图
+### 1.3 Diversity Venn diagram (多样性维恩图)
 
     # 三组比较:-f输入文件,-a/b/c/d/g分组名,-w/u为宽高英寸,-p输出文件名后缀
     bash ${sd}/sp_vennDiagram.sh \
@@ -485,9 +487,10 @@
       -p WT_KO_OE_All
     # EVenn在线绘制维恩图 https://www.ehbio.com/test/venn 
 
-## 2. Beta多样性
 
-### 2.1 距离矩阵热图pheatmap
+## 2. Beta diversity (β多样性)
+
+### 2.1 Distance matrix heatmap (距离矩阵热图)
 
     # 在线绘图平台 https://www.bic.ac.cn/BIC/#/ 提供更多定制参数和绘制灵活性
     # 添加分组注释，如2，4列的基因型和地点
@@ -499,7 +502,7 @@
       -H 'TRUE' -u 6.9 -v 5.6 \
       -P temp/group.txt -Q temp/group.txt
 
-### 2.2 主坐标分析PCoA
+### 2.2 Principal coordinate analysis (PCoA, 主坐标分析)
 
     # 在线绘图平台 https://www.bic.ac.cn/BIC/#/ 提供更多定制参数和绘制灵活性
     # 输入文件，选择分组，输出文件，图片尺寸mm，统计见beta_pcoa_stat.txt
@@ -507,16 +510,16 @@
       --input result/beta/bray_curtis.txt --design result/metadata.txt \
       --group Group --label FALSE --width 89 --height 59 \
       --output result/beta/bray_curtis.pcoa.pdf
-    # 添加样本标签 --label TRUE
+    # --label TRUE 添加样本标签
     Rscript ${sd}/beta_pcoa.R \
       --input result/beta/bray_curtis.txt --design result/metadata.txt \
       --group Group --label TRUE --width 89 --height 59 \
       --output result/beta/bray_curtis.pcoa.label.pdf
-    mv beta_pcoa_stat.txt result/beta/
     # 查看组间两两比较P值，概率事件每次略有不同
+    mv beta_pcoa_stat.txt result/beta/
     cat result/beta/beta_pcoa_stat.txt
       
-### 2.3 限制性主坐标分析CPCoA
+### 2.3 Constrained Principal Coordinates Analysis (CPCoA, 限制性主坐标分析)
 
     Rscript ${sd}/beta_cpcoa.R \
       --input result/beta/bray_curtis.txt --design result/metadata.txt \
@@ -527,10 +530,11 @@
       --input result/beta/bray_curtis.txt --design result/metadata.txt \
       --group Group --label TRUE --width 89 --height 59 \
       --output result/beta/bray_curtis.cpcoa.label.pdf
-      
-## 3. 物种组成Taxonomy
 
-### 3.1 堆叠柱状图Stackplot
+      
+## 3. Taxonomy (物种组成)
+
+### 3.1 Stackplot (堆叠柱状图)
 
     # 在线绘图平台 https://www.bic.ac.cn/BIC/#/ 提供更多定制参数和绘制灵活性
     # 以门(p)水平为例，结果包括output.sample/group.pdf两个文件
@@ -544,14 +548,14 @@
       --group Group --color Set3 --legend 10 --width 181 --height 119 \
       --output result/tax/sum_p.stackplotSet3
       
-    # 批量绘制输入包括p/c/o/f/g共5级
-    for i in p c o f g; do
+    # 批量绘制c/o/f/g 4级
+    for i in c o f g; do
     Rscript ${sd}/tax_stackplot.R \
       --input result/tax/sum_${i}.txt --design result/metadata.txt \
       --group Group --output result/tax/sum_${i}.stackplot \
       --legend 8 --width 89 --height 59; done
 
-### 3.2 弦/圈图circlize
+### 3.2 Circlize (弦/圈图)
 
     # 以纲(class,c)为例，绘制前5组
     i=c
@@ -563,7 +567,7 @@
     mv circlize.pdf result/tax/sum_${i}.circlize.pdf
     mv circlize_legend.pdf result/tax/sum_${i}.circlize_legend.pdf
 
-### 3.3 树图treemap(参考)
+### 3.3 Treemap(树图)
 
     # 多层级包含物种关系，输入特征表和物种注释，输出树图
     # 指定包含特征数量和图片宽高，100个ASV耗时12s
@@ -574,11 +578,11 @@
 
 
 
-# 24、差异比较
+# 24. Comparison of differences (差异比较)
 
-## 1. R语言差异分析
+## 1. R difference analysis (R差异分析)
 
-### 1.1 差异比较
+### 1.1 Comparison of differences (差异比较)
 
     # Error in file(file, ifelse(append, "a", "w")),输出目录不存在，创建目录即可
     mkdir -p result/compare/
@@ -591,7 +595,7 @@
       --method edgeR --pvalue 0.05 --fdr 0.2 \
       --output result/compare/
 
-### 1.2 火山图
+### 1.2 Volcano plot (火山图)
 
     # 输入compare.R的结果，输出火山图带数据标签，可指定图片大小
     Rscript ${sd}/compare_volcano.R \
@@ -1384,31 +1388,35 @@
     - EasyAmplicon 2.0文章在Advanced Science发表
     - PacBio三代测序扩增子流程；
     - Nanopore三代测序扩增子流程；
-    - Nanopore三代测序扩增子流程；
     - vsearch v2.15.2更新为v2.30.1，新增libbz2.dll和zlib1.dll，支持压缩文件处理
     - vsearch v2.15.2 update to v2.30.1, add libbz2.dll和zlib1.dll and support zip and gz file
 
+- 2026/11/28 EasyAmplicon 2.20:
+    - amplicon update v1.19 to 2.2.0
+    - script directory to $sd
 
-- ITS测序使用UNITE分析流程；
-- 18S测序使用SILVA分析流程，含SILVA格式；
-- ggClusterNet 2网络和多界分析；
-- QIIME 2中greengene2的最新数据格式化；
-- STAMP中脚本缺少图例，还有KO-WT顺序调整；
+- To be developed:
+  - ITS测序使用UNITE分析流程；
+  - 18S测序使用SILVA分析流程，含SILVA格式；
+  - ggClusterNet 2网络和多界分析；
+  - QIIME 2中greengene2的最新数据格式化；
+  - STAMP中脚本缺少图例，还有KO-WT顺序调整；
 
-每季度视频课程安排：http://www.ehbio.com/trainLongTerm/TrainLongTerm/amplicongenomeLearnGuide.html
 
 使用此脚本，请引用下文：
 
 If used this script, please cited:
 
-Hao Luo, et al. 2025. EasyAmplicon 2: Expanding PacBio and Nanopore Long Amplicon Sequencing Analysis Pipeline for Microbiome. Advanced Science 12: https://doi.org/https://doi.org/10.1002/advs.202512447
+Hao Luo, Defeng Bai, Zhihao Zhu, et al. 2026. 
+EasyAmplicon 2: Expanding PacBio and Nanopore Long Amplicon Sequencing Analysis Pipeline for Microbiome. 
+Advanced Science 13: https://doi.org/10.1002/advs.202512447
 
-Yousuf, et al. 2024. Unveiling microbial communities with EasyAmplicon: 
-A user-centric guide to perform amplicon sequencing data analysis. 
+Salsabeel Yousuf, Hao Luo, Meiyin Zeng, et al. 2024. 
+Unveiling microbial communities with EasyAmplicon: A user-centric guide to perform amplicon sequencing data analysis. 
 iMetaOmics 1: e42. https://doi.org/10.1002/imo2.42
 
 Yong-Xin Liu, Lei Chen, Tengfei Ma, et al. 2023. 
 EasyAmplicon: An easy-to-use, open-source, reproducible, and community-based pipeline for amplicon data analysis in microbiome research. 
 iMeta 2: e83. https://doi.org/10.1002/imt2.83
 
-Copyright 2016-2025 Yong-Xin Liu <liuyongxin@caas.cn>, Tao Wen <taowen@njau.edu.cn>, Tong Chen <chent@nrc.ac.cn>
+Copyright 2016-2027 Yong-Xin Liu <liuyongxin@caas.cn>, Tao Wen <taowen@njau.edu.cn>, Tong Chen <chent@nrc.ac.cn>
