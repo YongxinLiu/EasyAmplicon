@@ -433,7 +433,7 @@ Method 3: When the data is too large to use usearch, consider the alternative vs
     cat result/gg/otutab.stat
 
 
-## 10. Space cleanup and data submission.
+## 10. Space cleanup and data submission
 
     #Delete intermediate large files
     rm -rf temp/*.fq
@@ -448,7 +448,7 @@ Method 3: When the data is too large to use usearch, consider the alternative vs
     cat result/md5sum.txt
     
 
-# RAnalysis of linguistic diversity and species composition
+# Diversity and composition in R
 
 
 ## 1. Alpha diversity

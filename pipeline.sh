@@ -134,7 +134,7 @@
      #     --fastqout temp/${i}.merged.fq --relabel ${i}.
      #   done &
       
-### 2.2 (可选)单端文件改名 Single-end reads rename
+### 2.2 (Opt) Single-end reads rename (单端文件改名bi)
 
     # # 单个序列改名示例
     # i=WT1
@@ -148,7 +148,7 @@
     # done &
     # # vsearch大数据方法参考“常见问题2”
 
-### 2.3 改名后序列整合 integrate renamed reads
+### 2.3 Multi sample merge into 1 (多样本合并)
 
     #合并所有样品至同一文件
     cat temp/*.merged.fq > temp/all.fq
@@ -160,10 +160,10 @@
     head -n 6 temp/all.fq|cut -c1-60
 
 
-## 3. 切除引物与质控 Cut primers and quality filter
+## 3. Cut primers and quality filter (切除引物与质控)
 
-    # 左端10bp标签+19bp上游引物V5共为29，右端V7为18bp下游引物
     # Cut barcode 10bp + V5 19bp in left and V7 18bp in right
+    # 左端10bp标签+19bp上游引物V5共为29，右端V7为18bp下游引物
     # 务必清楚实验设计和引物长度，引物已经去除可填0，27万条序列14s
     time vsearch --fastx_filter temp/all.fq \
       --fastq_stripleft 29 --fastq_stripright 18 \
@@ -173,9 +173,9 @@
     head temp/filtered.fa
 
 
-## 4. 去冗余挑选OTU/ASV Dereplicate and cluster/denoise
+## 4. OTU/ASV Dereplicate and cluster/denoise (去冗余挑选)
 
-### 4.1 序列去冗余 Dereplicate
+### 4.1 Dereplicate (序列去冗余)
 
     # 并添加miniuniqusize最小为8或1/1M，去除低丰度噪音并增加计算速度
     # -sizeout输出丰度, --relabel必须加序列前缀更规范, 1s
@@ -184,24 +184,24 @@
       --output temp/uniques.fa 
     #高丰度非冗余序列非常小(500K~5M较适合)，名称后有size和频率
     ls -lsh temp/uniques.fa
-    # Uni_1;size=6423  - 去冗余后序列的名字 Uni_1；该序列在所有样品测序数据中出现 6423 次
+    # Uni_1;size=17963  - 去冗余后序列的名字 Uni_1；该序列在所有样品测序数据中出现 6423 次
     # 为出现最多的序列。
     head -n 2 temp/uniques.fa
 
-### 4.2 聚类OTU/去噪ASV Cluster or denoise
+### 4.2 Cluster or denoise (聚类OTU/去噪ASV)
 
     #有两种方法：推荐unoise3去噪获得单碱基精度ASV，备选传统的97%聚类OTU(属水平精度)
     #usearch两种特征挑选方法均自带de novo去嵌合体
     #-minsize二次过滤，控制OTU/ASV数量至1-5千，方便下游统计分析
 
     #方法1. 97%聚类OTU，适合大数据/ASV规律不明显/reviewer要求
-    #结果耗时1s, 产生508 OTUs, 去除126 chimeras
-    # usearch -cluster_otus temp/uniques.fa -minsize 10 \
-    #  -otus temp/otus.fa \
-    #  -relabel OTU_
+    #1s, 878 OTUs, 320 chimeras
+    usearch -cluster_otus temp/uniques.fa -minsize 10 \
+     -otus temp/otus.fa \
+     -relabel OTU_
 
     #方法2. ASV去噪 Denoise: predict biological sequences and filter chimeras
-    #6s, 1530 good, 41 chimeras, 序列百万条可能需要几天/几周
+    #6s, 2920 good, 227 chimeras, 序列百万条可能需要几天/几周
     usearch -unoise3 temp/uniques.fa -minsize 10 \
       -zotus temp/zotus.fa
     #修改序列名：Zotu为改为ASV方便识别
@@ -210,7 +210,7 @@
 
     #方法3. 数据过大无法使用usearch时，备选vsearch方法见"常见问题3"
 
-### 4.3 基于参考去嵌合 Reference-based chimera detect
+### 4.3 Reference-based chimera detect (基于参考去嵌合)
 
     # 不推荐，容易引起假阴性，因为参考数据库无丰度信息
     # 而de novo时要求亲本丰度为嵌合体16倍以上防止假阴性
@@ -229,16 +229,16 @@
     # cp -f temp/otus.fa result/raw/otus.fa
 
 
-## 5. 特征表构建和筛选 Feature table create and filter
+## 5. Feature table create and filter (特征表构建和筛选)
 
     # OTU和ASV统称为特征(Feature)，它们的区别是：
     # OTU通常按97%聚类后挑选最高丰度或中心的代表性序列；
     # ASV是基于序列进行去噪(排除或校正错误序列，并挑选丰度较高的可信序列)作为代表性序列
 
-### 5.1 生成特征表
+### 5.1 Feature table (生成特征表)
 
     # id(1)：100%相似度比对49.45%序列，1m50s
-    # id(0.97)：97%相似度比对83.66%序列，1m10s(更高数据使用率，更快)
+    # id(0.97)：97%相似度比对85.45%序列，3m (更高数据使用率，更快)
     time vsearch --usearch_global temp/filtered.fa \
       --db result/raw/otus.fa \
       --id 0.97 --threads 4 \
@@ -252,7 +252,7 @@
     csvtk -t stat result/raw/otutab.txt
 
 
-### 5.2 物种注释和去除质体和非细菌 Remove plastid and non-Bacteria
+### 5.2 Remove plastid and non-Bacteria (物种注释和去除质体和非细菌)
 
     # 物种注释-去除质体和非细菌/古菌并统计比例(可选)
     # RDP物种注释(rdp_16s_v18)更快，但缺少完整真核来源数据,可能不完整，耗时15s;
@@ -271,8 +271,8 @@
     #输出筛选并排序的特征表result/otutab.txt和
     #统计污染比例文件result/raw/otutab_nonBac.txt和过滤细节otus.sintax.discard
     #真菌ITS数据，请改用otutab_filter_nonFungi.R脚本，只筛选真菌
-    # Rscript ${db}/script/otutab_filter_nonBac.R -h # 显示参数说明
-    Rscript ${db}/script/otutab_filter_nonBac.R \
+    # Rscript ${sd}/otutab_filter_nonBac.R -h # 显示参数说明
+    Rscript ${sd}/otutab_filter_nonBac.R \
       --input result/raw/otutab.txt \
       --taxonomy result/raw/otus.sintax \
       --output result/otutab.txt\
@@ -298,52 +298,49 @@
     cat result/otutab.stat
     #注意最小值、分位数，或查看result/raw/otutab_nonBac.stat中样本详细数据量，用于重采样
 
-### 5.3 等量抽样标准化
-
-    # Normlize by subsample
+### 5.3 Normlize by subsample (等量抽样标准化)
 
     #使用vegan包进行等量重抽样，输入reads count格式Feature表result/otutab.txt
     #可指定输入文件、抽样量和随机数，输出抽平表result/otutab_rare.txt和多样性alpha/vegan.txt
     mkdir -p result/alpha
-    Rscript ${db}/script/otutab_rare.R --input result/otutab.txt \
-      --depth 10000 --seed 1 \
+    Rscript ${sd}/otutab_rare.R --input result/otutab.txt \
+      --depth 30000 --seed 1 \
       --normalize result/otutab_rare.txt \
       --output result/alpha/vegan.txt
-    usearch -otutab_stats result/otutab_rare.txt \
-      -output result/otutab_rare.stat
+    usearch -otutab_stats result/otutab_rare.txt -output result/otutab_rare.stat
     cat result/otutab_rare.stat
 
 
-## 6. α多样性 alpha diversity
+## 6. Alpha diversity (α多样性)
 
-### 6.1. 计算α多样性 calculate alpha diversity
+### 6.1. Calculate alpha diversity (计算α多样性)
 
     # 使用USEARCH计算14种alpha多样性指数(Chao1有错勿用)
     #details in http://www.drive5.com/usearch/manual/alpha_metrics.html
     usearch -alpha_div result/otutab_rare.txt \
       -output result/alpha/alpha.txt
 
-### 6.2. 计算稀释丰富度 calculate rarefaction richness
+### 6.2. Calculate rarefaction richness (计算稀释丰富度)
 
-    #稀释曲线：取1%-100%的序列中OTUs数量，每次无放回抽样
     #Rarefaction from 1%, 2% .. 100% in richness (observed OTUs)-method without_replacement https://drive5.com/usearch/manual/cmd_otutab_subsample.html
+    #稀释曲线：取1%-100%的序列中OTUs数量，每次无放回抽样
     usearch -alpha_div_rare result/otutab_rare.txt \
       -output result/alpha/alpha_rare.txt \
       -method without_replacement
-    #预览结果
+    #Preview header (预览结果)
     head -n2 result/alpha/alpha_rare.txt
     #样本测序量低出现非数值"-"的处理，详见常见问题8
     sed -i "s/-/\t0.0/g" result/alpha/alpha_rare.txt
 
-### 6.3. 筛选高丰度菌 Filter by abundance
+### 6.3. Filter by abundance (按丰度筛选)
 
     #计算各特征的均值，有组再求分组均值，需根据实验设计metadata.txt修改组列名
     #输入文件为feautre表result/otutab.txt，实验设计metadata.txt
     #输出为特征表按组的均值-一个实验可能有多种分组方式
     #-h显示脚本帮助(参数说明)
-    Rscript ${db}/script/otu_mean.R -h
+    Rscript ${sd}/otu_mean.R -h
     #scale是否标准化，zoom标准化总和，all输出全部样本均值，type计算类型mean或sum
-    Rscript ${db}/script/otu_mean.R --input result/otutab.txt \
+    Rscript ${sd}/otu_mean.R --input result/otutab.txt \
       --metadata result/metadata.txt \
       --group Group --thre 0 \
       --scale TRUE --zoom 100 --all TRUE --type mean \
@@ -361,26 +358,26 @@
     # 可在 http://ehbio.com/test/venn/ 中绘图并显示各组共有和特有维恩或网络图
     # 也可在 https://www.bic.ac.cn/ImageGP 或 https://www.bic.ac.cn/BIC/#/ 绘制Venn、upSetView和Sanky
 
-## 7. β多样性 Beta diversity
+## 7. Beta diversity (β多样性)
 
-    #结果有多个文件，需要目录
+    # Multi result need a subdirectory (结果有多个文件，需要目录)
     mkdir -p result/beta/
-    #基于OTU构建进化树 Make OTU tree, 4s
+    # Make OTU tree (构建进化树), 4s
     usearch -cluster_agg result/otus.fa -treeout result/otus.tree
     #生成5种距离矩阵：bray_curtis, euclidean, jaccard, manhatten, unifrac
     usearch -beta_div result/otutab_rare.txt -tree result/otus.tree \
       -filename_prefix result/beta/
 
 
-## 8. 物种注释分类汇总
+## 8. Taxonomic summary (物种注释分类汇总)
 
-    #OTU对应物种注释2列格式：去除sintax中置信值，只保留物种注释，替换:为_，删除引号
+    # 2 columns: OTU对应物种注释2列格式：去除sintax中置信值，只保留物种注释，替换:为_，删除引号
     cut -f 1,4 result/otus.sintax \
       |sed 's/\td/\tk/;s/:/__/g;s/,/;/g;s/"//g' \
       > result/taxonomy2.txt
     head -n3 result/taxonomy2.txt
 
-    #OTU对应物种8列格式：注意注释是非整齐
+    # 8 columns: OTU对应物种8列格式
     #生成物种表格OTU/ASV中空白补齐为Unassigned
     awk 'BEGIN{OFS=FS="\t"}{delete a; a["k"]="Unassigned";a["p"]="Unassigned";a["c"]="Unassigned";a["o"]="Unassigned";a["f"]="Unassigned";a["g"]="Unassigned";a["s"]="Unassigned";\
       split($2,x,";");for(i in x){split(x[i],b,"__");a[b[1]]=b[2];} \
@@ -391,7 +388,7 @@
       > result/taxonomy.txt
     head -n3 result/taxonomy.txt
 
-    #统计门纲目科属，使用 rank参数 p c o f g，为phylum, class, order, family, genus缩写
+    # Summary: rank p c o f g short for phylum, class, order, family, genus (统计门纲目科属)
     mkdir -p result/tax
     for i in p c o f g;do
       usearch -sintax_summary result/otus.sintax \
@@ -399,31 +396,29 @@
       -output result/tax/sum_${i}.txt
     done
     sed -i 's/(//g;s/)//g;s/\"//g;s/\#//g;s/\/Chloroplast//g' result/tax/sum_*.txt
-    # 列出所有文件
+    # Stat lines and show headers
     wc -l result/tax/sum_*.txt
     head -n3 result/tax/sum_g.txt
 
 
-## 9. 有参定量特征表
+## 9. Reference-based feature table (有参定量特征表)
 
     # 比对Greengenes97% OTUs比对，用于PICRUSt/Bugbase功能预测
     mkdir -p result/gg/
-
     # usearch比对更快，但文件超限报错选附录14 vsearch比对
-    # 默认10核以下使用1核，10核以上使用10核
-    usearch -otutab temp/filtered.fa -otus ${db}/gg/97_otus.fa \
+    # 默认10核以下使用1核，10核以上10；比对率80.0%, 1核11m，4核3m，10核2m，内存使用743Mb
+    usearch -otutab temp/filtered.fa -otus ${db}/greengenes/97_otus.fa \
     	-otutabout result/gg/otutab.txt -threads 4
-    # 比对率80.0%, 1核11m，4核3m，10核2m，内存使用743Mb
+    # Preveiw 预览
     head -n3 result/gg/otutab.txt
-
-    #统计
+    # Statistics 统计
     usearch -otutab_stats result/gg/otutab.txt -output result/gg/otutab.stat
     cat result/gg/otutab.stat
 
 
-## 10. 空间清理及数据提交
+## 10. Space cleanup and data submission (空间清理及数据提交)
 
-    #删除中间大文件
+    #Delete temperary files (删除中间大文件)
     rm -rf temp/*.fq
 
     # 分双端统计md5值，用于数据提交
@@ -436,23 +431,23 @@
     cat result/md5sum.txt
     
 
-# R语言多样性和物种组成分析
+# Diversity and composition in R (R语言多样性和物种组成分析)
 
-## 1. Alpha多样性
+## 1. Alpha diversity (α多样性)
 
-### 1.1 Alpha多样性箱线图
+### 1.1 Alpha diversity boxplot (α多样性箱线图)
 
-    # 在线绘图平台 https://www.bic.ac.cn/BIC/#/ 提供更多定制参数和绘制灵活性
-    # 查看帮助
-    Rscript ${db}/script/alpha_boxplot.R -h
+    # Online plot plaftform (在线绘图平台) https://www.bic.ac.cn/BIC/#/ 提供更多定制参数和绘制灵活性
+    # Show help 查看帮助
+    Rscript ${sd}/alpha_boxplot.R -h
     # 完整参数，多样性指数可选richness chao1 ACE shannon simpson invsimpson
-    Rscript ${db}/script/alpha_boxplot.R --alpha_index richness \
+    Rscript ${sd}/alpha_boxplot.R --alpha_index richness \
       --input result/alpha/vegan.txt --design result/metadata.txt \
       --group Group --output result/alpha/ \
       --width 89 --height 59
-    # 使用循环绘制6种常用指数
-    for i in `head -n1 result/alpha/vegan.txt|cut -f 2-`;do
-      Rscript ${db}/script/alpha_boxplot.R --alpha_index ${i} \
+    # Plot 5 others 使用循环绘制5种常用指数
+    for i in `head -n1 result/alpha/vegan.txt|cut -f 3-`;do
+      Rscript ${sd}/alpha_boxplot.R --alpha_index ${i} \
         --input result/alpha/vegan.txt --design result/metadata.txt \
         --group Group --output result/alpha/ \
         --width 89 --height 59
@@ -462,14 +457,14 @@
     cat result/alpha/alpha_boxplot_TukeyHSD.txt
 
     # Alpha多样性柱状图+标准差
-    Rscript ${db}/script/alpha_barplot.R --alpha_index richness \
+    Rscript ${sd}/alpha_barplot.R --alpha_index richness \
       --input result/alpha/vegan.txt --design result/metadata.txt \
       --group Group --output result/alpha/ \
       --width 89 --height 59
 
 ### 1.2 稀释曲线
 
-    Rscript ${db}/script/alpha_rare_curve.R \
+    Rscript ${sd}/alpha_rare_curve.R \
       --input result/alpha/alpha_rare.txt --design result/metadata.txt \
       --group Group --output result/alpha/ \
       --width 120 --height 59
@@ -477,13 +472,13 @@
 ### 1.3 多样性维恩图
 
     # 三组比较:-f输入文件,-a/b/c/d/g分组名,-w/u为宽高英寸,-p输出文件名后缀
-    bash ${db}/script/sp_vennDiagram.sh \
+    bash ${sd}/sp_vennDiagram.sh \
       -f result/alpha/otu_group_exist.txt \
       -a WT -b KO -c OE \
       -w 3 -u 3 \
       -p WT_KO_OE
     # 四组比较，图和代码见输入文件目录，运行目录为当前项目根目录
-    bash ${db}/script/sp_vennDiagram.sh \
+    bash ${sd}/sp_vennDiagram.sh \
       -f result/alpha/otu_group_exist.txt \
       -a WT -b KO -c OE -d All \
       -w 3 -u 3 \
@@ -499,7 +494,7 @@
     cut -f 1-2 result/metadata.txt > temp/group.txt
     # 以bray_curtis为例，-f输入文件,-h是否聚类TRUE/FALSE,-u/v为宽高英寸
     # -P添加行注释文件，-Q添加列注释
-    bash ${db}/script/sp_pheatmap.sh \
+    bash ${sd}/sp_pheatmap.sh \
       -f result/beta/bray_curtis.txt \
       -H 'TRUE' -u 6.9 -v 5.6 \
       -P temp/group.txt -Q temp/group.txt
@@ -508,12 +503,12 @@
 
     # 在线绘图平台 https://www.bic.ac.cn/BIC/#/ 提供更多定制参数和绘制灵活性
     # 输入文件，选择分组，输出文件，图片尺寸mm，统计见beta_pcoa_stat.txt
-    Rscript ${db}/script/beta_pcoa.R \
+    Rscript ${sd}/beta_pcoa.R \
       --input result/beta/bray_curtis.txt --design result/metadata.txt \
       --group Group --label FALSE --width 89 --height 59 \
       --output result/beta/bray_curtis.pcoa.pdf
     # 添加样本标签 --label TRUE
-    Rscript ${db}/script/beta_pcoa.R \
+    Rscript ${sd}/beta_pcoa.R \
       --input result/beta/bray_curtis.txt --design result/metadata.txt \
       --group Group --label TRUE --width 89 --height 59 \
       --output result/beta/bray_curtis.pcoa.label.pdf
@@ -523,12 +518,12 @@
       
 ### 2.3 限制性主坐标分析CPCoA
 
-    Rscript ${db}/script/beta_cpcoa.R \
+    Rscript ${sd}/beta_cpcoa.R \
       --input result/beta/bray_curtis.txt --design result/metadata.txt \
       --group Group --output result/beta/bray_curtis.cpcoa.pdf \
       --width 89 --height 59
     # 添加样本标签 --label TRUE
-    Rscript ${db}/script/beta_cpcoa.R \
+    Rscript ${sd}/beta_cpcoa.R \
       --input result/beta/bray_curtis.txt --design result/metadata.txt \
       --group Group --label TRUE --width 89 --height 59 \
       --output result/beta/bray_curtis.cpcoa.label.pdf
@@ -539,19 +534,19 @@
 
     # 在线绘图平台 https://www.bic.ac.cn/BIC/#/ 提供更多定制参数和绘制灵活性
     # 以门(p)水平为例，结果包括output.sample/group.pdf两个文件
-    Rscript ${db}/script/tax_stackplot.R \
+    Rscript ${sd}/tax_stackplot.R \
       --input result/tax/sum_p.txt --design result/metadata.txt \
       --group Group --color ggplot --legend 7 --width 89 --height 59 \
       --output result/tax/sum_p.stackplot
     # 修改颜色--color ggplot, manual1(22), Paired(12) or Set3(12)
-    Rscript ${db}/script/tax_stackplot.R \
+    Rscript ${sd}/tax_stackplot.R \
       --input result/tax/sum_p.txt --design result/metadata.txt \
       --group Group --color Set3 --legend 10 --width 181 --height 119 \
       --output result/tax/sum_p.stackplotSet3
       
     # 批量绘制输入包括p/c/o/f/g共5级
     for i in p c o f g; do
-    Rscript ${db}/script/tax_stackplot.R \
+    Rscript ${sd}/tax_stackplot.R \
       --input result/tax/sum_${i}.txt --design result/metadata.txt \
       --group Group --output result/tax/sum_${i}.stackplot \
       --legend 8 --width 89 --height 59; done
@@ -560,7 +555,7 @@
 
     # 以纲(class,c)为例，绘制前5组
     i=c
-    Rscript ${db}/script/tax_circlize.R \
+    Rscript ${sd}/tax_circlize.R \
       --input result/tax/sum_${i}.txt --design result/metadata.txt \
       --group Group --legend 5
     # 结果位于当前目录circlize.pdf(随机颜色)，circlize_legend.pdf(指定颜色+图例)
@@ -572,7 +567,7 @@
 
     # 多层级包含物种关系，输入特征表和物种注释，输出树图
     # 指定包含特征数量和图片宽高，100个ASV耗时12s
-    Rscript ${db}/script/tax_maptree.R \
+    Rscript ${sd}/tax_maptree.R \
       --input result/otutab.txt --taxonomy result/taxonomy.txt \
       --output result/tax/tax_maptree.pdf \
       --topN 100 --width 183 --height 118
@@ -590,7 +585,7 @@
     # 输入特征表、元数据；指定分组列名、比较组和丰度
     # 选择方法 wilcox/t.test/edgeR、pvalue和fdr和输出目录
     compare="KO-WT"
-    Rscript ${db}/script/compare.R \
+    Rscript ${sd}/compare.R \
       --input result/otutab.txt --design result/metadata.txt \
       --group Group --compare ${compare} --threshold 0.1 \
       --method edgeR --pvalue 0.05 --fdr 0.2 \
@@ -599,7 +594,7 @@
 ### 1.2 火山图
 
     # 输入compare.R的结果，输出火山图带数据标签，可指定图片大小
-    Rscript ${db}/script/compare_volcano.R \
+    Rscript ${sd}/compare_volcano.R \
       --input result/compare/${compare}.txt \
       --output result/compare/${compare}.volcano.pdf \
       --width 89 --height 59
@@ -607,7 +602,7 @@
 ### 1.3 热图
 
     # 输入compare.R的结果，筛选列数，指定元数据和分组、物种注释，图大小英寸和字号
-    bash ${db}/script/compare_heatmap.sh -i result/compare/${compare}.txt -l 7 \
+    bash ${sd}/compare_heatmap.sh -i result/compare/${compare}.txt -l 7 \
        -d result/metadata.txt -A Group \
        -t result/taxonomy.txt \
        -w 8 -h 5 -s 7 \
@@ -617,19 +612,19 @@
 
     # i差异比较结果,t物种注释,p图例,w宽,v高,s字号,l图例最大值
     # 图例显示不图，可增加高度v为119+即可，后期用AI拼图为KO-WT.heatmap.emf
-    bash ${db}/script/compare_manhattan.sh -i result/compare/${compare}.txt \
+    bash ${sd}/compare_manhattan.sh -i result/compare/${compare}.txt \
        -t result/taxonomy.txt \
        -p result/tax/sum_p.txt \
        -w 183 -v 59 -s 7 -l 10 \
        -o result/compare/${compare}.manhattan.p.pdf
     # 上图只有6个门，切换为纲c和-L Class展示细节
-    bash ${db}/script/compare_manhattan.sh -i result/compare/${compare}.txt \
+    bash ${sd}/compare_manhattan.sh -i result/compare/${compare}.txt \
        -t result/taxonomy.txt \
        -p result/tax/sum_c.txt \
        -w 183 -v 59 -s 7 -l 10 -L Class \
        -o result/compare/${compare}.manhattan.c.pdf
     # 显示完整图例，再用AI拼图
-    bash ${db}/script/compare_manhattan.sh -i result/compare/${compare}.txt \
+    bash ${sd}/compare_manhattan.sh -i result/compare/${compare}.txt \
        -t result/taxonomy.txt \
        -p result/tax/sum_c.txt \
        -w 183 -v 149 -s 7 -l 10 -L Class \
@@ -640,7 +635,7 @@
     # 筛选显示差异ASV，按KO组丰度降序列，取ID展示前10
     awk '$4<0.05' result/compare/KO-WT.txt | sort -k7,7nr | cut -f1 | head
     # 差异OTU细节展示
-    Rscript ${db}/script/alpha_boxplot.R --alpha_index ASV_2 \
+    Rscript ${sd}/alpha_boxplot.R --alpha_index ASV_2 \
       --input result/otutab.txt --design result/metadata.txt \
       --transpose TRUE --scale TRUE \
       --width 89 --height 59 \
@@ -650,7 +645,7 @@
     # 指定某列排序：按属丰度均值All降序
     csvtk -t sort -k All:nr result/tax/sum_g.txt | head
     # 差属细节展示
-    Rscript ${db}/script/alpha_boxplot.R --alpha_index Lysobacter \
+    Rscript ${sd}/alpha_boxplot.R --alpha_index Lysobacter \
       --input result/tax/sum_g.txt --design result/metadata.txt \
       --transpose TRUE \
       --width 89 --height 59 \
@@ -666,9 +661,9 @@
 
 ### 2.1 生成输入文件
 
-    Rscript ${db}/script/format2stamp.R -h
+    Rscript ${sd}/format2stamp.R -h
     mkdir -p result/stamp
-    Rscript ${db}/script/format2stamp.R --input result/otutab.txt \
+    Rscript ${sd}/format2stamp.R --input result/otutab.txt \
       --taxonomy result/taxonomy.txt --threshold 0.01 \
       --output result/stamp/tax
     # 可选Rmd文档见result/format2stamp.Rmd
@@ -678,7 +673,7 @@
     compare="KO-WT"
     # 替换ASV(result/otutab.txt)为属(result/tax/sum_g.txt)
     # 代码优化：补充图例、实验vs对照，柱从上到下顺序，目前为WT上KO下
-    Rscript ${db}/script/compare_stamp.R \
+    Rscript ${sd}/compare_stamp.R \
       --input result/stamp/tax_5Family.txt --metadata result/metadata.txt \
       --group Group --compare ${compare} --threshold 0.1 \
       --method "t.test" --pvalue 0.05 --fdr "none" \
@@ -690,10 +685,10 @@
 
     ### 3.1. 命令行生成文件
     # 可选命令行生成输入文件
-    Rscript ${db}/script/format2lefse.R -h
+    Rscript ${sd}/format2lefse.R -h
     mkdir -p result/lefse
     # threshold控制丰度筛选以控制作图中的枝数量
-    Rscript ${db}/script/format2lefse.R --input result/otutab.txt \
+    Rscript ${sd}/format2lefse.R --input result/otutab.txt \
       --taxonomy result/taxonomy.txt --design result/metadata.txt \
       --group Group --threshold 0.4 \
       --output result/lefse/LEfSe
@@ -734,20 +729,20 @@
       > result/picrust/${l}.anno.txt
     # 差异比较
     compare="KO-WT"
-    Rscript ${db}/script/compare.R \
+    Rscript ${sd}/compare.R \
       --input result/picrust/${l}.mat.txt --design result/metadata.txt \
       --group Group --compare ${compare} --threshold 0 \
       --method wilcox --pvalue 0.05 --fdr 0.2 \
       --output result/picrust/
     # 可对结果${compare}.txt筛选
     # 绘制指定组(A/B)的柱状图，按高分类级着色和分面
-    Rscript ${db}/script/compare_hierarchy_facet.R \
+    Rscript ${sd}/compare_hierarchy_facet.R \
       --input result/picrust/${compare}.txt \
       --data MeanA \
       --annotation result/picrust/${l}.anno.txt \
       --output result/picrust/${compare}.MeanA.bar.pdf
     # 绘制两组显著差异柱状图，按高分类级分面
-    Rscript ${db}/script/compare_hierarchy_facet2.R \
+    Rscript ${sd}/compare_hierarchy_facet2.R \
       --input result/picrust/${compare}.txt \
       --pvalue 0.05 --fdr 0.1 \
       --annotation result/picrust/${l}.anno.txt \
@@ -777,7 +772,7 @@
       -o KO.tsv
     # KEGG按层级合并
     db=/mnt/d/EasyMicrobiome/
-    python3 ${db}/script/summarizeAbundance.py \
+    python3 ${sd}/summarizeAbundance.py \
       -i KO.tsv \
 	    -m ${db}/kegg/KO1-4.txt \
 	    -c 2,3,4 -s ',+,+,' -n raw \
@@ -841,7 +836,7 @@
 
     ### 1. Bugbase命令行分析
     cd ${wd}/result
-    bugbase=${db}/script/BugBase
+    bugbase=${sd}/BugBase
     rm -rf bugbase/
     # 脚本已经优化适合R4.0，biom包更新为biomformat
     Rscript ${bugbase}/bin/run.bugbase.r -L ${bugbase} \
@@ -944,17 +939,17 @@
     # annotation.txt OTU对应物种注释和丰度，
     # -a 找不到输入列将终止运行（默认不执行）-c 将整数列转换为factor或具有小数点的数字，-t 偏离提示标签时转换ID列，-w 颜色带，区域宽度等， -D输出目录，-i OTU列名，-l OTU显示名称如种/属/科名，
     # cd ${wd}/result/tree
-    Rscript ${db}/script/table2itol.R -a -c double -D plan1 -i OTUID -l Genus -t %s -w 0.5 annotation.txt
+    Rscript ${sd}/table2itol.R -a -c double -D plan1 -i OTUID -l Genus -t %s -w 0.5 annotation.txt
     # 生成注释文件中每列为单独一个文件
 
     ## 方案2. 生成丰度柱形图注释文件
-    Rscript ${db}/script/table2itol.R -a -d -c none -D plan2 -b Phylum -i OTUID -l Genus -t %s -w 0.5 annotation.txt
+    Rscript ${sd}/table2itol.R -a -d -c none -D plan2 -b Phylum -i OTUID -l Genus -t %s -w 0.5 annotation.txt
 
     ## 方案3. 生成热图注释文件
-    Rscript ${db}/script/table2itol.R -c keep -D plan3 -i OTUID -t %s otutab.txt
+    Rscript ${sd}/table2itol.R -c keep -D plan3 -i OTUID -t %s otutab.txt
 
     ## 方案4. 将整数转化成因子生成注释文件
-    Rscript ${db}/script/table2itol.R -a -c factor -D plan4 -i OTUID -l Genus -t %s -w 0 annotation.txt
+    Rscript ${sd}/table2itol.R -a -c factor -D plan4 -i OTUID -l Genus -t %s -w 0 annotation.txt
 
     # 树iqtree/otus.contree在 http://itol.embl.de/ 上展示，拖拽不同Plan中的文件添加树注释
 
