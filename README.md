@@ -6,11 +6,11 @@ The Chinese version in (中文版见) [README_cn.md](./README_cn.md)
 
 [Yousuf, et al. 2024. **iMetaOmics**. Unveiling microbial communities with EasyAmplicon: A user-centric guide to perform amplicon sequencing data analysis.](https://doi.org/10.1002/imo2.42)
 
-[Luo, et al. 2025. **Advanced Science**. EasyAmplicon 2: Expanding PacBio and Nanopore Long Amplicon Sequencing Analysis Pipeline for Microbiome.](https://doi.org/10.1002/advs.202512447)
+[Luo, et al. 2026. **Advanced Science**. EasyAmplicon 2: Expanding PacBio and Nanopore Long Amplicon Sequencing Analysis Pipeline for Microbiome.](https://doi.org/10.1002/advs.202512447)
 
-Version：v2.00
+Version：v2.20
 
-Update：2025/10/17
+Update：2026/12/04
 
 ## Pipeline manual and file description (流程使用和文件介绍)
 
@@ -77,7 +77,7 @@ All the software backup can be found in
 Please install the dependency software according with you system (Win/Mac/Linux).
 
 - R 4.x.x for run R scripts https://www.r-project.org/, also recommended install Rtools for install source code packages.
-- RStudio 2025.xx.x is a integrated development environment for R https://posit.co/download/rstudio-desktop/
+- RStudio 2026.xx.x is a integrated development environment for R https://posit.co/download/rstudio-desktop/
 - STAMP v2.1.3 http://kiwi.cs.dal.ca/Software/STAMP 
 - Git for Windows 2.xx.x (Windows only) http://gitforwindows.org/
 

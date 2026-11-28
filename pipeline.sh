@@ -14,23 +14,23 @@
     # Initial environmental variables and enter work directory(添加环境变量，并进入工作目录)
     # **Rstudio open and Run the following 5 lines(打开必运行下面5行)**
     wd=/d/amplicon
-    db=/d/db/EasyMicrobiome
-    PATH=$PATH:${db}/win
+    db=/d/db
+    sd=${db}/EasyMicrobiome/script
+    PATH=$PATH:${db}/EasyMicrobiome/win
     mkdir -p ${wd}
     cd ${wd}
 
 
-## 1. 起始文件 start files
+## 1. Files(文件)
 
-    # 1. 分析流程pipeline.sh
-    # 2. 样本元信息metadata.txt，保存于result目录
-    # 3. 测序数据fastq文件保存于seq目录，通常以`.fq.gz`结尾，每个样品一对文件
-    # 4. 创建临时文件存储目录，分析结束可删除
-    mkdir -p seq result temp 
+    # 1. metadata.txt (样本元数据) in result/
+    # 2. fastq (测序数据) in seq/, usually with `.fq.gz`
+    # 3. pipeline.sh (分析流程)
+    mkdir -p result seq temp 
 
-### 1.1. 元数据/实验设计 metadata
+### 1.1. Metadata (元数据/实验设计)
 
-    # 准备样本元数据result/metadata.txt
+    # result/metadata.txt
     # csvtk统计表行(样本数，不含表头)列数，-t设置列分隔为制表符，默认为;
     csvtk -t stat result/metadata_raw.txt
     # 元数据至少3列，首列为样本ID(SampleID)，结尾列为描述(Description)
@@ -40,18 +40,18 @@
     sed 's/\r//' result/metadata_raw.txt > result/metadata.txt
     cat -A result/metadata.txt | head -n3
 
-### 1.2. 测序数据 sequencing data
+### 1.2. Sequencing data (测序数据)
 
-    # # 本段代码可在RStudio中Ctrl + Shift + C 取消注释“#”后运行
-    # # (可选)下载测序数据，按GSA的CRA(批次)和CRR(样品)编号下载数据
-    # # 示例下载单个文件并改名
-    # mkdir -p seq
-    # wget -c ftp://download.big.ac.cn/gsa/CRA002352/CRR117575/CRR117575_f1.fq.gz -O seq/KO1_1.fq.gz
-    # # 按实验设计编号批量下载并改名
-    # awk '{system("wget -c ftp://download.big.ac.cn/gsa/"$5"/"$6"/"$6"_f1.fq.gz -O seq/"$1"_1.fq.gz")}' \
-    #     <(tail -n+2 result/metadata.txt)
-    # awk '{system("wget -c ftp://download.big.ac.cn/gsa/"$5"/"$6"/"$6"_r2.fq.gz -O seq/"$1"_2.fq.gz")}' \
-    #     <(tail -n+2 result/metadata.txt)
+    # Copy sequencing data in seq/ directory
+    # (可选)下载测试数据，按GSA的CRA(批次)和CRR(样品)编号下载数据
+    # Bak links (备用链接) amplicon/seq in https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315
+    # 示例下载单个文件并改名
+    wget -c ftp://download.big.ac.cn/gsa/CRA002352/CRR117575/CRR117575_f1.fq.gz -O seq/KO1_1.fq.gz
+    # 按实验设计编号批量下载并改名
+    awk '{system("wget -c ftp://download.big.ac.cn/gsa/"$5"/"$6"/"$6"_f1.fq.gz -O seq/"$1"_1.fq.gz")}' \
+        <(tail -n+2 result/metadata.txt)
+    awk '{system("wget -c ftp://download.big.ac.cn/gsa/"$5"/"$6"/"$6"_r2.fq.gz -O seq/"$1"_2.fq.gz")}' \
+        <(tail -n+2 result/metadata.txt)
 
     # 公司返回的测序结果，通常为一个样品一对fq/fastq.gz格式压缩文件
     # 文件名与样品名务必对应：不一致时手工修改，批量改名见"常见问题6"
@@ -68,7 +68,7 @@
     seqkit stat seq/*.fq.gz > result/seqkit.txt
     head result/seqkit.txt
 
-### 1.3. 流程和数据库 pipeline & database
+### 1.3. Database 数据库
 
     # 数据库第一次使用必须解压，以后可跳过此段
 
@@ -76,20 +76,23 @@
     # usearch数据库database下载页: http://www.drive5.com/usearch/manual/sintax_downloads.html
     # 解压16S RDP数据库，gunzip解压缩，seqkit stat统计
     # 保留原始压缩文件
-    gunzip -c ${db}/usearch/rdp_16s_v18.fa.gz > ${db}/usearch/rdp_16s_v18.fa
+    mkdir -p ${db}/usearch
+    gunzip -c ${db}/EasyMicrobiome/usearch/rdp_16s_v18.fa.gz > ${db}/usearch/rdp_16s_v18.fa
     seqkit stat ${db}/usearch/rdp_16s_v18.fa # 2.1万条序列
     # 解压ITS UNITE数据库，需自行从官网https://unite.ut.ee 或网盘db/amplicon/usearch中下载
-    # gunzip -c ${db}/usearch/utax_reference_dataset_all_19.02.2025.fasta.gz >${db}/usearch/unite.fa
-    # seqkit stat ${db}/usearch/unite.fa # 26.6万
+    gunzip -c ${db}/usearch/utax_reference_dataset_all_20.11.2026.fasta.gz >${db}/usearch/unite.fa
+    seqkit stat ${db}/usearch/unite.fa # 28.7万, 2026/11/20 update
     # Greengene数据库用于功能注释: ftp://greengenes.microbio.me/greengenes_release/gg_13_5/gg_13_8_otus.tar.gz
     # 默认解压会删除原文件，-c指定输出至屏幕，> 写入新文件(可改名)
-    gunzip -c ${db}/gg/97_otus.fasta.gz > ${db}/gg/97_otus.fa
-    seqkit stat ${db}/gg/97_otus.fa
+    mkdir -p ${db}/greengenes
+    gunzip -c ${db}/EasyMicrobiome/gg/97_otus.fasta.gz > ${db}/greengenes/97_otus.fa
+    seqkit stat ${db}/greengenes/97_otus.fa
     # 根据序列和物种注释制作usearch格式数据库，参考 https://mp.weixin.qq.com/s/3FCId5KuE6bigH4G2YCJVg
 
-## 2. 序列合并和重命名 reads merge and rename
 
-### 2.1 合并双端序列并按样品重命名 Merge pair-end reads and rename
+## 2. Reads merge and rename (序列合并和重命名 )
+
+### 2.1 Merge pair-end reads and rename (合并双端序列并按样品重命名)
 
     #测试.以WT1单样品合并为例
     #time统计计算时间，real是物理时间，user是计算时间，sys是硬件等待时间
