@@ -25,6 +25,7 @@ Files description:
 For Illumina or BGI-seq next-generation sequencing amplicon
 - pipeline.sh # Command-line analysis for Windows and Linux
 - pipeline_mac.sh # Command-line analysis for MacOS
+- Install_mac.sh # Software and database installation for macOS
 - result/ # Example result data
 - seq # short-read sequencing amplicon
 - result/Diversity.Rmd # Interactive diversity analysis in R and output reproducible report in HTML format
@@ -33,8 +34,8 @@ For Illumina or BGI-seq next-generation sequencing amplicon
 - advanced #
 
 For PacBio or Nanopore third-generation long-read sequencing amplicon
-- PacBio # Pipeline for PacBio long-read amplicon sequencing analysis
-- Nanopore # Pipeline for Nanopore long-read amplicon sequencing analysis
+- PacBio # Pipeline for PacBio long-read amplicon sequencing analysis. macOS: `PacBio/PacBio_pipline_mac.sh`
+- Nanopore # Pipeline for Nanopore long-read amplicon sequencing analysis. macOS: `Nanopore/Nanopore_pipline_mac.sh`
 - Mock # Synthetic community sequencing by Illumina and Pacbio for compare short and long amplicon
 - snakemake # Pipeline for long-read sequencing amplicon
 
