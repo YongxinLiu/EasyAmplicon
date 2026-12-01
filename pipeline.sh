@@ -603,7 +603,7 @@
       --output result/compare/${compare}.volcano.pdf \
       --width 89 --height 59
 
-### 1.3 热图
+### 1.3 Heatmap (热图)
 
     # 输入compare.R的结果，筛选列数，指定元数据和分组、物种注释，图大小英寸和字号
     bash ${sd}/compare_heatmap.sh -i result/compare/${compare}.txt -l 7 \
@@ -612,7 +612,7 @@
        -w 8 -h 5 -s 7 \
        -o result/compare/${compare}
 
-### 1.4 曼哈顿图
+### 1.4 Manhattan plot (曼哈顿图)
 
     # i差异比较结果,t物种注释,p图例,w宽,v高,s字号,l图例最大值
     # 图例显示不图，可增加高度v为119+即可，后期用AI拼图为KO-WT.heatmap.emf

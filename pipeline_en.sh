@@ -622,7 +622,7 @@
        -w 8 -h 5 -s 7 \
        -o result/compare/${compare}
 
-### 1.4 Map of manhattan
+### 1.4 Manhattan plot
 
     # idifference comparison results, t species annotation, p legend, w width, v height, s size, l legend maximum
     # The legend shows no figure, you can increase the height v to 119+, and the AI puzzle is KO-WT.heatmap.emf in the later stage
