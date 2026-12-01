@@ -26,7 +26,7 @@ macOS 上用官网安装包或 Homebrew。Git 也可随 Xcode Command Line Tools
 R 4.x.x: https://www.r-project.org/
 RStudio: https://posit.co/download/rstudio-desktop/
 
-统计和绘图需要较多 R 包。Apple Silicon 不要使用 Windows 的 `db/win/4.x.zip`。Intel Mac 可以选用百度网盘里的 `db/mac/R4.2_mac_libraryX86_64.zip`：https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315
+统计和绘图需要较多 R 包。Apple Silicon 不要使用 Windows 的 `db/soft/win/4.x.zip`。Intel Mac 可以选用百度网盘里的 `db/soft/mac/R4.2_mac_libraryX86_64.zip`：https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315
 
 在 RStudio 的 Console 中安装常用包：
 
@@ -184,10 +184,8 @@ Singularity 镜像 `easyamplicon2.sif` 是 Linux 容器，macOS 不使用这一�
 - db/amplicon/usearch/gtdb_bac120_ssu_r226.fasta.gz
 - db/amplicon/usearch/default_emu_2025.fasta.gz
 - db/amplicon/usearch/ncbi_16S2025.fasta.gz
-- db/amplicon/GTDB/GTDB_Emu/bac120_taxonomy_r226.tsv
-- db/amplicon/GTDB/GTDB_Emu/bac120_ssu_reps_r226.fna.gz
-- db/amplicon/silva/Silva_Emu/Silva_Emu_reps_2025.fasta.gz
-- db/amplicon/silva/Silva_Emu/Silva_Emu_taxonomy_2025.tsv
+- db/amplicon/GTDB
+- db/amplicon/silva/Silva_Emu
 
 ### 方法2. 下载原始数据库后自行格式化
 
@@ -216,10 +214,10 @@ Emu: https://osf.io/56uf7/files/osfstorage
 
 在 Mac 上打包，得到的压缩包只能在相同架构的 Mac 上用方法 2 解压。
 
-    mkdir -p ~/project/easyamplicon2/package
-    cd ~/project/easyamplicon2/package
-    conda activate easyamplicon2
-    conda pack -f -n easyamplicon2 -o easyamplicon2.tar.gz
+    # mkdir -p ~/project/easyamplicon2/package
+    # cd ~/project/easyamplicon2/package
+    # conda activate easyamplicon2
+    # conda-pack -f -n easyamplicon2 -o easyamplicon2.tar.gz
 
 ---
 

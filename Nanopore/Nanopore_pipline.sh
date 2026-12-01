@@ -12,7 +12,7 @@
     # **The following 5 lines must be run every time you open RStudio**, you can optionally replace ${db} with your EasyMicrobiome installation location
     # **每次打开Rstudio必须运行下面5行 Run it**，可选替换${db}为EasyMicrobiome安装位置
     wd=/mnt/d/amplicon/nanopore
-    db=/mnt/d/EasyMicrobiome
+    db=/mnt/d/amplicon/EasyMicrobiome
     PATH=$PATH:${db}/script:${db}/linux
     conda activate easyamplicon2
     mkdir -p $wd && cd ${wd}
@@ -23,22 +23,12 @@
     # 仅 Git Bash 使用，不要和上面的 Linux 初始化一起运行。
     # 先注释掉 Linux 块，再取消下面几行的注释。
     # wd=/d/amplicon/nanopore
-    # db=/d/EasyMicrobiome
+    # db=/d/amplicon/EasyMicrobiome
     # PATH=$PATH:${db}/win
     # cd ${wd}
 
 ## 1. Start files起始文件
-
-    # 1. Analysis pipeline: pipeline.sh
-    # 1. 分析流程pipeline.sh
-    # 2. Sample metadata: metadata.txt, saved in the result directory
-    # 2. 样本元信息metadata.txt，保存于result目录
-    # 3. Sequencing data: FASTQ files are saved in the seq directory, usually ending with `.fq.gz`, one file per sample.
-    # 3. 测序数据fastq文件保存于seq目录，通常以`.fq.gz`结尾，每个样品一对文件
-    # 4. Enter the corresponding working directory, create a temporary directory for storing intermediate files, which can be deleted after the analysis is complete.
-    # 4. 进入对应工作目录，创建临时文件存储目录，分析结束可删除
-    mkdir -p seq result temp 
-
+   
 ### 1.1. Metadata/Experimental Design元数据/实验设计
 
     # Prepare the sample metadata file: result/metadata.txt
@@ -63,36 +53,35 @@
     ---
     ## Guppy Installation Guppy 软件的下载安装
     ### 第一步：下载 Guppy
-    从 Oxford Nanopore 官网下载安装包：  
-    Download the Guppy installer from the official Oxford Nanopore website:  
-    [https://cdn.oxfordnanoportal.com/software/analysis/ont-guppy-cpu-6.5.7-win64.msi](https://cdn.oxfordnanoportal.com/software/analysis/ont-guppy-cpu-6.5.7-win64.msi)
-    ---
-    ### 第二步：安装 Guppy
-    双击 `.msi` 文件并根据安装指引完成安装。安装完成后，将安装目录替换为你的实际路径，例如 `/d/guppy`：
-    Double-click the .msi file and follow the installation instructions.
-    After installation, replace /d/guppy with your actual installation path:
-    ```bash
-    mkdir -p /d/guppy
-    第三步：处理 FAST5 格式文件
-    使用 Guppy 对 FAST5 原始数据进行 basecalling，生成 .fastq 文件：
-    Step 3: Process FAST5 Files
-    Use Guppy to perform basecalling on FAST5 raw data, which will generate .fastq files:
-    /d/guppy/bin/guppy_basecaller \
-    -i fast5/ \
-    -s output \
-    --config dna_r9.4.1_450bps_fast.cfg \
-    -r \
-    --num_callers 4 \
-    --cpu_threads_per_caller 2
-    输出结果
-    运行完成后，生成的 .fastq 文件将保存在 output/ 文件夹中。
-    Output
-    The resulting .fastq files will be saved in the output/ directory.
+    # 从 Oxford Nanopore 官网下载安装包：  
+    # Download the Guppy installer from the official Oxford Nanopore website:  
+    # [https://cdn.oxfordnanoportal.com/software/analysis/ont-guppy-cpu-6.5.7-win64.msi](https://cdn.oxfordnanoportal.com/software/analysis/ont-guppy-cpu-6.5.7-win64.msi)
+    # ---
+    # ### 第二步：安装 Guppy
+    # 双击 `.msi` 文件并根据安装指引完成安装。安装完成后，将安装目录替换为你的实际路径，例如 `/d/guppy`：
+    # Double-click the .msi file and follow the installation instructions.
+    # After installation, replace /d/guppy with your actual installation path:
+    # ```bash
+    # mkdir -p /d/guppy
+    # 第三步：处理 FAST5 格式文件
+    # 使用 Guppy 对 FAST5 原始数据进行 basecalling，生成 .fastq 文件：
+    # Step 3: Process FAST5 Files
+    # Use Guppy to perform basecalling on FAST5 raw data, which will generate .fastq files:
+    # /d/guppy/bin/guppy_basecaller \
+    # -i fast5/ \
+    # -s output \
+    # --config dna_r9.4.1_450bps_fast.cfg \
+    # -r \
+    # --num_callers 4 \
+    # --cpu_threads_per_caller 2
+    # 输出结果
+    # 运行完成后，生成的 .fastq 文件将保存在 output/ 文件夹中。
+    # Output
+    # The resulting .fastq files will be saved in the output/ directory.
     ```
-
+    # Test data download 测试数据下载
     # ENA 公开 FASTQ，可直接 wget。replicate1/2/3 对应 HY*_1/2/3。
     # S1 = HY1，S2 = HY2，Zymo = HY3。每个文件约 50 MB。
-    mkdir -p seq
     wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/011/SRR23176511/SRR23176511_1.fastq.gz -O seq/HY1_1.fq.gz
     wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/010/SRR23176510/SRR23176510_1.fastq.gz -O seq/HY1_2.fq.gz
     wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/009/SRR23176509/SRR23176509_1.fastq.gz -O seq/HY1_3.fq.gz
@@ -102,13 +91,11 @@
     wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/015/SRR23176515/SRR23176515_1.fastq.gz -O seq/HY3_1.fq.gz
     wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/014/SRR23176514/SRR23176514_1.fastq.gz -O seq/HY3_2.fq.gz
     wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/012/SRR23176512/SRR23176512_1.fastq.gz -O seq/HY3_3.fq.gz
-    # SAMN32783183 / SRR23176516 是 PacBio Sequel II（HS_pacbio_replicate3），不是 Nanopore。
-    # wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/016/SRR23176516/SRR23176516_subreads.fastq.gz -O seq/HS_pacbio_replicate3.fq.gz
-
+    # # Baidu Net Disk link for sequencing data download: https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315; File path: db/amplicon/Nanopore/mock_nanoporeseq
+    # # 备用网盘链接：https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315；文件路径：db/amplicon/Nanopore/mock_nanoporeseq
+    
     # # This code block can be run in RStudio after uncommenting with Ctrl + Shift + C
     # # 本段代码可在RStudio中Ctrl + Shift + C 取消注释“#”后运行
-    # # Baidu Net Disk link for sequencing data download: https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315; File path: db/amplicon/Nanopore/seq
-    # # 测序数据下载百度网盘链接：https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315；文件路径：db/amplicon/Nanopore/seq
     # The full-length amplicon sequencing results from third-generation sequencing (PacBio or Nanopore) usually consist of one compressed fq/fastq.gz file per sample.
     # 公司返回的三代（Pacbio或者Nanopore）全长扩增子测序结果，通常为一个样品只有一个fq/fastq.gz格式压缩文件
     # If the sequencing data is in a .gz compressed file, it sometimes needs to be decompressed with gunzip before use. Vsearch can usually read compressed files directly.
@@ -168,18 +155,17 @@
     # Decompress the Silva database. You need to download it from the official website or the Baidu Net Disk (https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315; db/amplicon/silva).
     # 解压Silva数据库，需自行从官网或百度网盘 (https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315; db/amplicon/silva) 下载
 
-    # Save SILVA_modified.fasta to ${db}/usearch/
-    # 将SILVA数据库SILVA_modified.fasta保存在${db}/usearch/
+    # Save SILVA_138.2_SSURef_NR99_tax_modified.fasta to ${db}/usearch/
+    # 将SILVA数据库SILVA_138.2_SSURef_NR99_tax_modified.fasta保存在${db}/usearch/
 
     # Save silva_nr99_v138.1_train_DADA2.fa.gz to ${db}/DADA2/
     # 将SILVA数据库silva_nr99_v138.1_train_DADA2.fa.gz保存在${db}/DADA2/
 
     # Save other optional databases to ${db}/usearch/, for example:
     # 将其他可选数据库从百度网盘 (https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315; db/amplicon/usearch)保存到${db}/usearch/目录，例如：
-    #   sintax_defalut_emu_database.fasta.gz
-    #   sintax_ncbi_database.fasta.gz
-    #   gtdb_sintax_database.fasta.gz
-    seqkit stat ${db}/usearch/SILVA_modified.fasta
+    #   default_emu_2025.fasta.gz
+    gunzip SILVA_138.2_SSURef_NR99_tax_modified.fasta.gz
+    seqkit stat ${db}/usearch/SILVA_138.2_SSURef_NR99_tax_modified.fasta
     # Save Silva_Emu/、GTDB_Emu/ to {db}
     # 将Silva_Emu/和GTDB_Emu/文件夹保存到{db}
     # gunzip -c ${db}/usearch/utax_reference_dataset_all_29.11.2022.fasta.gz >${db}/usearch/unite.fa
@@ -211,7 +197,7 @@
     # usearch如果出现不兼容系统的情况，请解压${db}/win/usearch11.0.667_win32.exe.gz使用或官网https://www.drive5.com/usearch/download.html下载最新版本解压使用
     time for i in `tail -n+2 result/metadata.txt|cut -f1`;do
      usearch -fastx_relabel seq/${i}.fq -fastqout temp/${i}.merged.fastq -prefix ${i}.
-     done &
+     done 
     # # For large datasets, refer to "FAQ 2" for the vsearch method.
     # # vsearch大数据方法参考“常见问题2”
 
@@ -236,7 +222,7 @@
 
     # Note: Switch from Git Bash to Linux Bash
     # 注意将gitbash切换为linux bash
-    conda activate easyamplicon2
+    # conda activate easyamplicon2
     # Filter sequences, remove adapters: "forward_primer...reverse_primer", takes about 10s
     # 过滤序列，去除接头："前向引物...反向引物",10s
     # cutadapt -g "AGAGTTTGATCCTGGCTCAG...TACGGYTACCTTGTTACGACTT" \
@@ -316,7 +302,7 @@
     # Method 1. 97% OTU clustering, suitable for big data / when ASV patterns are not obvious / required by reviewers.
     #方法1. 97%聚类OTU，适合大数据/ASV规律不明显/reviewer要求
     # Results took 2m 1s, produced 4402 OTUs, and removed 348 chimeras.
-    #结果耗时2m1s, 产生 4402 OTUs, 去除348 chimeras
+    #结果耗时40m24s, 产生 13164 OTUs, 去除17742 chimeras
      usearch -cluster_otus temp/uniques.fa -minsize 1 \
       -otus temp/otus.fa \
       -relabel OTU_ 
@@ -405,7 +391,7 @@
     # Method 1. Chimera removal with vsearch + SILVA
     # 方法1. vsearch+silva去嵌合
     vsearch --uchime_ref temp/otus.fa \
-      -db ${db}/usearch/SILVA_modified.fasta \
+      -db ${db}/usearch/SILVA_138.2_SSURef_NR99_tax_modified.fasta   \
       --nonchimeras result/raw/otus.fa \
       --threads 4
     # 4m41s, 325 chimeras
@@ -445,7 +431,7 @@
     # id(1): 100% similarity alignment, 3797 of 21783 (17.43%), real time 3m 14s.
     # id(1)：100%相似度比对3797 of 21783 (17.43%) real time 3m14s
     # Here, id(0.97) is used: (higher data usage, faster) Matching unique query sequences: 5147 of 21783 (23.63%), 3m 6s.
-    # 这里使用id(0.97)：(更高数据使用率，更快)Matching unique query sequences: 5147 of 21783 (23.63%),3m6s
+    # 这里使用id(0.97)：(更高数据使用率，更快)Matching unique query sequences: 245225 of 476719 (51.44%),11m12s
     time vsearch --usearch_global temp/filtered.fa \
       --db result/raw/otus.fa \
       --id 0.97 --threads 16 \
@@ -467,13 +453,13 @@
     # 物种注释-去除质体和非细菌/古菌并统计比例(可选)
     # The SILVA database (SILVA_138.2_SSURef_NR99_tax_silva.fasta) is better for annotating eukaryotic and plastid sequences.
     # SILVA数据库(SILVA_138.2_SSURef_NR99_tax_silva.fasta)更好注释真核、质体序列
-    # Modify the format of the SILVA database (SILVA_138.2_SSURef_NR99_tax_silva.fasta) to adapt to the annotation code. The output database file is SILVA_modified.fasta, which contains species and strain information.
-    # 修改SILVA数据库(SILVA_138.2_SSURef_NR99_tax_silva.fasta)格式以适应注释代码，输出数据库文件SILVA_modified.fasta，包含种和株系的信息
+    # Modify the format of the SILVA database (SILVA_138.2_SSURef_NR99_tax_silva.fasta) to adapt to the annotation code. The output database file is SILVA_138.2_SSURef_NR99_tax_modified.fasta, which contains species and strain information.
+    # 修改SILVA数据库(SILVA_138.2_SSURef_NR99_tax_silva.fasta)格式以适应注释代码，输出数据库文件SILVA_138.2_SSURef_NR99_tax_modified.fasta，包含种和株系的信息
     # python database_silva.py
     # The confidence threshold is usually 0.6/0.8. The minimum for vsearch is 0.1. usearch can optionally be set to 0 to output the most similar species annotation for observing potential classifications. Takes 7m 5s.
     # 置信阈值通常0.6/0.8，vserch最低0.1/usearch可选0输出最相似物种注释用于观察潜在分类,7m5s
     vsearch --sintax result/raw/otus.fa \
-      --db ${db}/usearch/SILVA_modified.fasta \
+      --db ${db}/usearch/SILVA_138.2_SSURef_NR99_tax_modified.fasta \
       --sintax_cutoff 0.1 \
       --tabbedout result/raw/otus.sintax 
     head result/raw/otus.sintax | cat -A
@@ -611,6 +597,8 @@
       --group Group --thre 0 \
       --scale TRUE --zoom 100 --all TRUE --type mean \
       --output result/otutab_mean.txt
+    # 如果显示dplyr可以运行下面安装    
+    # mamba install -c conda-forge r-dplyr
     # The result is the mean of all samples and each group.
     # 结果为全部和各组均值
     head -n3 result/otutab_mean.txt
@@ -709,8 +697,8 @@
     # #方法2（本次使用）. vsearch比对，更准更慢，但并行24-96线程更强
     vsearch --usearch_global temp/filtered.fa --db ${db}/gg/97_otus.fa \
        --otutabout result/gg/otutab.txt --id 0.97 --threads 12
-    # 4063 of 21783 (18.65%), 12 cores, 4m 24s.
-    # 4063 of 21783 (18.65%)，12核4m24s
+    # 284622 of 476719 (59.70%), 12 cores, 20m24s.
+    # 284622 of 476719 (59.70%)，12核20m24s
 
     #统计
     # Statistics
@@ -745,7 +733,7 @@
 
     # Change to the main directory for Nanopore analysis
     # 切换到Nanopore分析的主目录
-    cd /d/amplicon/nanopore/
+    cd /mnt/d/amplicon/nanopore/
     # Create a temporary directory temp2 to store the relabeled files
     # 创建一个临时目录temp2来存放重命名后的文件
     mkdir -p temp2
@@ -771,9 +759,9 @@
     
     # Switch to the Linux Bash environment and activate the conda environment
     # 切换到Linux Bash环境并激活conda环境
-    bash
-    conda activate easyamplicon2
-    cd /mnt/d/amplicon/nanopore/
+    # bash
+    # conda activate easyamplicon2
+    # cd /mnt/d/amplicon/nanopore/
 
     # Primer trimming with cutadapt
     # 使用cutadapt进行引物修剪
@@ -838,7 +826,7 @@
         # --output-dir 指定结果输出目录
         emu abundance "$fastq" \
             --type map-ont \
-            --db /mnt/d/EasyMicrobiome/Silva_Emu \
+            --db /mnt/d/amplicon/EasyMicrobiome/Silva_Emu \
             --output-dir "result/Emu/silva/$sample" \
             --threads 4
     done
@@ -850,7 +838,7 @@
         mkdir -p "result/Emu/gtdb/$sample"
         emu abundance "$fastq" \
             --type map-ont \
-            --db /mnt/c/EasyMicrobiome/GTDB_Emu \
+            --db /mnt/d/amplicon/EasyMicrobiome/GTDB_Emu \
             --output-dir "result/Emu/gtdb/$sample" \
             --threads 8
     done
@@ -863,7 +851,7 @@
 
     # First, check if the taxonomic column names in the Emu output are standardized
     # 首先，检查Emu输出的分类学列名是否规范
-    head -n 1 result/Emu/silva/E1/E1.filtered.qc_rel-abundance.tsv
+    head -n 1 result/Emu/silva/HY1_1/HY1_1.filtered.qc_rel-abundance.tsv
     
     # If the column names are not standard, run Python scripts for renaming and cleaning
     # 如果列名不规范，运行Python脚本进行重命名和清理
@@ -964,6 +952,9 @@
 
     # Switch to gitbash
     #切换gitbash
+    wd=/d/amplicon/nanopore
+    db=/d/amplicon/EasyMicrobiome
+    PATH=$PATH:${db}/win
     cd ${wd}
     mkdir -p result/tree
     cd ${wd}/result/tree

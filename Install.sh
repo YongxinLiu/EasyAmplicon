@@ -24,7 +24,7 @@ Git for Windows 2.xx.x (Windows only) http://gitforwindows.org/
 
 # R packages quick install
 The statistics and visualization may require > 500 R packages. Installation is time-consuming and may also rely on other compilation tools. 
-You can download all needed R packages in https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315 db/win/4.x.zip or db/mac/R4.2_mac_libraryX86_64.zip, then unzip and take the `4.x` folder in C:\Users\[$UserName]\AppData\Local\R\win-library\
+You can download all needed R packages in https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315 db/soft/win/4.x.zip or db/soft/mac/R4.2_mac_libraryX86_64.zip, then unzip and take the `4.x` folder in C:\Users\[$UserName]\AppData\Local\R\win-library\
     # Note: If an R package is missing, you can install it separately using the following methods
     # 注意：如显示缺少某个R包，可以通过以下方法单独安装
     # For example, the DADA2 package is hosted on Bioconductor and needs to be installed via BiocManager.
@@ -54,9 +54,9 @@ You can download all needed R packages in https://pan.baidu.com/s/1Ikd_47HHODOqC
     # 软件安装目录（推荐conda）
     soft=~/miniconda3
     # Database storage location
-    # 数据库保存位置，Linux服务器建议~/db，子系统推荐 /mnt/d/amplicon2/db，无d盘改为c
+    # 数据库保存位置，Linux服务器建议~/db，子系统推荐 /mnt/d/amplicon/Easymicrobiome，无d盘改为c
     wd=/mnt/d/amplicon
-    db=/mnt/d/amplicon/db
+    db=/mnt/d/amplicon/Easymicrobiome
 
     mkdir -p ${db}
     export PATH=${soft}/bin:${soft}/condabin:${PATH}
@@ -172,6 +172,7 @@ EasyAmplicon 2 依赖EasyMicrobiome，其包括众多脚本、软件和数据库
     soft=~/miniconda3
     ### Download and install Baidu Net Disk 百度网盘下载链接：https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315
     # File path文件路径：db/amplicon/easyamplicon2.tar.gz
+    # easyamplicon2.tar.gz下载安装在本地$wd路径下
     ### Specify installation directory 指定安装目录，~21s(SSD)
     mkdir -p ${soft}/envs/${s}
     time tar -xvzf ${s}.tar.gz -C ${soft}/envs/${s}
@@ -182,8 +183,8 @@ EasyAmplicon 2 依赖EasyMicrobiome，其包括众多脚本、软件和数据库
     conda-unpack
 
     # Method方法2.Direct installation直接安装
-    conda env create -f EasyAmplicon2.yaml
-    conda activate easyamplicon2
+    # conda env create -f ${wd}/EasyAmplicon/EasyAmplicon2.yaml
+    # conda activate easyamplicon2
 
     ## Method 3. Download and run with Singularity (recommended)
     ## 方法3.下载singularity
@@ -191,10 +192,10 @@ EasyAmplicon 2 依赖EasyMicrobiome，其包括众多脚本、软件和数据库
     # Baidu Net Disk 百度网盘下载链接: https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315  
     # File path 文件路径: db/amplicon/easyamplicon2.sif  
     ### Specify storage directory指定存放目录
-    mkdir -p ~/singularity/easyamplicon2
-    mv easyamplicon2.sif ~/singularity/easyamplicon2/
+    # mkdir -p ~/singularity/easyamplicon2
+    # mv easyamplicon2.sif ~/singularity/easyamplicon2/
     ### Run the environment运行环境
-    singularity exec ~/singularity/easyamplicon2/easyamplicon2.sif bash
+    # singularity exec ~/singularity/easyamplicon2/easyamplicon2.sif bash
 
 ## 4. Database Installation 数据库下载
 
@@ -210,10 +211,8 @@ File path 文件路径:
 - db/amplicon/usearch/gtdb_bac120_ssu_r226.fasta.gz  
 - db/amplicon/usearch/default_emu_2025.fasta.gz  
 - db/amplicon/usearch/ncbi_16S2025.fasta.gz  
-- db/amplicon/GTDB/GTDB_Emu/bac120_taxonomy_r226.tsv
-- db/amplicon/GTDB/GTDB_Emu/bac120_ssu_reps_r226.fna.gz
-- db/amplicon/silva/Silva_Emu/Silva_Emu_reps_2025.fasta.gz
-- db/amplicon/silva/Silva_Emu/Silva_Emu_taxonomy_2025.tsv
+- db/amplicon/GTDB
+- db/amplicon/silva/Silva_Emu
 
 全部存放在EasyMicrobiome/db/amplicon文件夹中
 
@@ -233,7 +232,7 @@ Emu: https://osf.io/56uf7/files/osfstorage
 
 ## 5. Add environment variables (optional) 添加环境变量
 
-    echo "export PATH=\"$PATH:${wd}/EasyMicrobiome/db/amplicon\"" >> ~/.bashrc
+    echo "export PATH=\"$PATH:${wd}/EasyMicrobiome\"" >> ~/.bashrc
     echo "export PATH=\"$PATH:${soft}/bin\"" >> ~/.bashrc
     source ~/.bashrc
 
@@ -242,10 +241,10 @@ Emu: https://osf.io/56uf7/files/osfstorage
 
 ## 6. Software packaging (optional) 软件打包
 
-    mkdir -p ~/project/easyamplicon2/package
-    cd ~/project/easyamplicon2/package
-    conda activate easyamplicon2
-    conda pack -f -n easyamplicon2 -o easyamplicon2.tar.gz
+    # mkdir -p ~/project/easyamplicon2/package
+    # cd ~/project/easyamplicon2/package
+    # conda activate easyamplicon2
+    # conda-pack -f -n easyamplicon2 -o easyamplicon2.tar.gz
 
 ---
 

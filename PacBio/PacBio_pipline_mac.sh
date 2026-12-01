@@ -35,6 +35,43 @@
         /usr/bin/sed "$@"
       fi
     }
+    # conda 环境 easyamplicon2 里的 wget 是 Linux 程序，macOS 不能执行。
+    wget() {
+      mac_wget=""
+      if [ -n "${brew_prefix:-}" ] && [ -x "${brew_prefix}/bin/wget" ]; then
+        mac_wget="${brew_prefix}/bin/wget"
+      elif [ -x /opt/homebrew/bin/wget ]; then
+        mac_wget=/opt/homebrew/bin/wget
+      elif [ -x /usr/local/bin/wget ]; then
+        mac_wget=/usr/local/bin/wget
+      fi
+      if [ -n "${mac_wget}" ]; then
+        "${mac_wget}" "$@"
+        return
+      fi
+      outfile=""
+      url=""
+      prev=""
+      for arg in "$@"; do
+        if [ "${prev}" = "-O" ]; then
+          outfile="${arg}"
+          prev=""
+          continue
+        fi
+        case "${arg}" in
+          -O) prev="-O" ;;
+          -c|-q) ;;
+          *) url="${arg}" ;;
+        esac
+      done
+      if [ -n "${url}" ] && [ -n "${outfile}" ]; then
+        mkdir -p "$(dirname "${outfile}")"
+        /usr/bin/curl -L --fail --continue-at - -o "${outfile}" "${url}"
+        return
+      fi
+      echo "本机没有 macOS 版 wget。先运行: brew install wget"
+      return 127
+    }
     bin=${db}/mac
     chmod 755 ${bin}/* ${db}/script/*
     export PATH=${bin}:${db}/script:${PATH}
@@ -48,6 +85,7 @@
     brew install coreutils
     brew install gawk
     brew install gnu-sed
+    brew install wget
     brew_prefix=$(brew --prefix 2>/dev/null || true)
     if [ -n "${brew_prefix}" ] && [ -x "${brew_prefix}/opt/coreutils/libexec/gnubin/cat" ]; then
       export PATH="${brew_prefix}/opt/gnu-sed/libexec/gnubin:${brew_prefix}/opt/coreutils/libexec/gnubin:${PATH}"
@@ -58,10 +96,6 @@
 
 ## 1. Start files起始文件
 
-    # 1. Analysis pipeline 分析流程: pipeline.sh
-    # 2. Sample metadata 样本元信息: result/metadata.txt
-    # 3. Sequencing data测序数据: `seq/*.fq.gz`结尾
-    
 ### 1.1. Metadata/Design元数据/实验设计
 
     # Prepare the sample metadata file准备样本元数据: result/metadata.txt
@@ -80,9 +114,9 @@
 
 ### 1.2. Sequencing data测序数据
 
+    # Test data download 测试数据下载
     # 与 Nanopore 同一 BioProject PRJNA925180。S1=HY1，S2=HY2，Zymo=HY3。
     # ENA 提供的是 Sequel II subreads，每个文件约 1–1.5 MB。
-    mkdir -p seq
     wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/002/SRR23176502/SRR23176502_subreads.fastq.gz -O seq/HY1_1.fq.gz
     wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/091/SRR23176491/SRR23176491_subreads.fastq.gz -O seq/HY1_2.fq.gz
     wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/080/SRR23176480/SRR23176480_subreads.fastq.gz -O seq/HY1_3.fq.gz
@@ -126,22 +160,17 @@
     # Decompress the Silva database. You need to download it from the official website or the Baidu Net Disk (https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315; db/amplicon/silva).
     # 解压Silva数据库，需自行从官网或百度网盘 (https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315; db/amplicon/silva) 下载
 
-    # Save SILVA_modified.fasta to ${db}/usearch/
-    # 将SILVA数据库SILVA_modified.fasta保存在${db}/usearch/
+    # Save SILVA_138.2_SSURef_NR99_tax_modified.fasta to ${db}/usearch/
+    # 将SILVA数据库SILVA_138.2_SSURef_NR99_tax_modified.fasta保存在${db}/usearch/
 
     # Save silva_nr99_v138.1_train_DADA2.fa.gz to ${db}/DADA2/
     # 将SILVA数据库silva_nr99_v138.1_train_DADA2.fa.gz保存在${db}/DADA2/
 
     # Save other optional databases to ${db}/usearch/, for example:
     # 将其他可选数据库从百度网盘 (https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315; db/amplicon/usearch)保存到${db}/usearch/目录，例如：
-    #   sintax_defalut_emu_database.fasta.gz, emu_default.zip
-    #   sintax_ncbi_database.fasta.gz
-    #   gtdb_sintax_database.fasta.gz
-    gunzip ${db}/usearch/sintax_defalut_emu_database.fasta.gz
-    seqkit stat ${db}/usearch/sintax_defalut_emu_database.fasta    
-    # sudo install unzip
-    unzip ${db}/usearch/emu_default.zip
-    mv emu_default ${db}/usearch/
+    #   default_emu_2025.fasta.gz
+    gunzip ${db}/usearch/SILVA_138.2_SSURef_NR99_tax_modified.fasta.gz
+    seqkit stat ${db}/usearch/SILVA_138.2_SSURef_NR99_tax_modified.fasta
     
 ## 2. Reads rename and merge序列重命名和合并
 
@@ -153,13 +182,13 @@
     # Batch reads rename 批量序列重命名
     time for i in `tail -n+2 result/metadata.txt|cut -f1`;do
      usearch -fastx_relabel seq/${i}.fq -fastqout temp/${i}.rename.fq -prefix ${i}.
-    done &
+    done
     # For vsearch method refer to "FAQ 2"
 
 ### 2.2 Merge renamed reads改名后序列整合
 
     cat temp/*.rename.fq > temp/all.fastq
-    # File size查看文件大小353 M
+    # File size查看文件大小346 M
     ls -lsh temp/all.fastq
 
 ## 3. Cut primers and quality control切除引物与质控
@@ -227,7 +256,7 @@
     # Option 1. Chimera removal with vsearch + SILVA (Suggest skip 建议跳过)
     # 800M数据库，16GB直接终端3次奔溃，需关闭其他应用，或在32G内存电脑成功 ~1min
     vsearch --uchime_ref temp/otus.fa \
-      -db ${db}/usearch/SILVA_modified.fasta \
+      -db ${db}/usearch/SILVA_138.2_SSURef_NR99_tax_modified.fasta \
       --nonchimeras result/raw/otus.fa
     # 1m, 19 chimeras
 
@@ -270,15 +299,15 @@
     # Taxonomic annotation - remove plastids and non-bacteria/archaea and calculate the proportion (optional).
     # The SILVA database (SILVA_138.2_SSURef_NR99_tax_silva.fasta) is better for annotating eukaryotic and plastid sequences.
     # SILVA数据库(SILVA_138.2_SSURef_NR99_tax_silva.fasta)更好注释真核、质体序列
-    # Modify the format of the SILVA database (SILVA_138.2_SSURef_NR99_tax_silva.fasta) to adapt to the annotation code (download the converted database file SILVA_modified.fasta from Baidu Net Disk).
-    # 修改SILVA数据库(SILVA_138.2_SSURef_NR99_tax_silva.fasta)格式以适应注释代码（百度网盘下载已转换好的数据库文件SILVA_modified.fasta）
-    # python database_silva.py outputs the database file SILVA_modified.fasta, which contains species and strain information.
-    # python database_silva.py 输出数据库文件SILVA_modified.fasta，包含种和株系的信息
-    # sintax_defalut_emu_database.fasta is from emu pipeline
+    # Modify the format of the SILVA database (SILVA_138.2_SSURef_NR99_tax_silva.fasta) to adapt to the annotation code (download the converted database file SILVA_138.2_SSURef_NR99_tax_modified.fasta from Baidu Net Disk).
+    # 修改SILVA数据库(SILVA_138.2_SSURef_NR99_tax_silva.fasta)格式以适应注释代码（百度网盘下载已转换好的数据库文件SILVA_138.2_SSURef_NR99_tax_modified.fasta）
+    # python database_silva.py outputs the database file SILVA_138.2_SSURef_NR99_tax_modified.fasta, which contains species and strain information.
+    # python database_silva.py 输出数据库文件SILVA_138.2_SSURef_NR99_tax_modified.fasta，包含种和株系的信息
+    # default_emu_2025.fasta is from emu pipeline
     # The confidence threshold is usually 0.6/0.8. The minimum for vsearch is 0.1. usearch can optionally be set to 0 to output the most similar species annotation for observing potential classifications. Takes 1m 58s.
     # 置信阈值通常0.6/0.8，vserch最低0.1/usearch可选0输出最相似物种注释用于观察潜在分类,1m58s
     vsearch --sintax result/raw/otus.fa \
-      --db ${db}/usearch/sintax_defalut_emu_database.fasta \
+      --db ${db}/usearch/default_emu_2025.fasta \
       --sintax_cutoff 0.1 \
       --tabbedout result/raw/otus.sintax 
     head result/raw/otus.sintax 
@@ -330,25 +359,25 @@
 
     # Method方法2. emu annotation注释(可选)
     # cutadapt by each sample
-    for fq in temp/*.rename.fq; do
-      sample=$(basename "$fq" .rename.fq)
-      cutadapt -g "AGAGTTTGATCCTGGCTCAG...AAGTCSTAACAAGGTADCCSTA" \
-        --error-rate=0.1 --action=trim --rc \
-        -m 1000 -M 1800 -j 8 \
-        -o "temp/${sample}.filtered.fq" "$fq";
-    done
-    # emu quantify (可选,~1h)
-    for fastq in temp/*.filtered.fq; do
-    sample=$(basename "$fastq" .filtered.fq)
-    # Create a directory for each sample 为每个样本创建输出目录
-    mkdir -p "result/emu/$sample"
-    # emu abundance丰度估计
-    emu abundance "$fastq" \
-      --type map-pb \
-      --db ${db}/usearch/emu_default \
-      --output-dir "result/emu/$sample" \
-      --threads 4
-    done
+    # for fq in temp/*.rename.fq; do
+    #   sample=$(basename "$fq" .rename.fq)
+    #   cutadapt -g "AGAGTTTGATCCTGGCTCAG...AAGTCSTAACAAGGTADCCSTA" \
+    #     --error-rate=0.1 --action=trim --rc \
+    #     -m 1000 -M 1800 -j 8 \
+    #     -o "temp/${sample}.filtered.fq" "$fq";
+    # done
+    # # emu quantify (可选,~1h)
+    # for fastq in temp/*.filtered.fq; do
+    # sample=$(basename "$fastq" .filtered.fq)
+    # # Create a directory for each sample 为每个样本创建输出目录
+    # mkdir -p "result/emu/$sample"
+    # # emu abundance丰度估计
+    # emu abundance "$fastq" \
+    #   --type map-pb \
+    #   --db ${db}/emu_db_mar2026 \
+    #   --output-dir "result/emu/$sample" \
+    #   --threads 4
+    # done
 
 
 ### 5.3 Normalization by subsampling 等量抽样标准化
