@@ -48,6 +48,19 @@
 
 ### 1.2. Sequencing data测序数据
 
+    # 与 Nanopore 同一 BioProject PRJNA925180。S1=HY1，S2=HY2，Zymo=HY3。
+    # ENA 提供的是 Sequel II subreads，每个文件约 1–1.5 MB。
+    mkdir -p seq
+    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/002/SRR23176502/SRR23176502_subreads.fastq.gz -O seq/HY1_1.fq.gz
+    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/091/SRR23176491/SRR23176491_subreads.fastq.gz -O seq/HY1_2.fq.gz
+    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/080/SRR23176480/SRR23176480_subreads.fastq.gz -O seq/HY1_3.fq.gz
+    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/069/SRR23176469/SRR23176469_subreads.fastq.gz -O seq/HY2_1.fq.gz
+    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/058/SRR23176458/SRR23176458_subreads.fastq.gz -O seq/HY2_2.fq.gz
+    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/055/SRR23176455/SRR23176455_subreads.fastq.gz -O seq/HY2_3.fq.gz
+    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/025/SRR23176525/SRR23176525_subreads.fastq.gz -O seq/HY3_1.fq.gz
+    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/024/SRR23176524/SRR23176524_subreads.fastq.gz -O seq/HY3_2.fq.gz
+    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/013/SRR23176513/SRR23176513_subreads.fastq.gz -O seq/HY3_3.fq.gz
+
     # Baidu Net Disk link for sequencing data download: https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315; File path: db/pacbio/seq
     # 测序数据下载百度网盘链接：https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315；文件路径：db/pacbio/seq
     # The full-length amplicon sequencing results from third-generation sequencing (PacBio or Nanopore) usually consist of one compressed fq/fastq.gz file per sample.

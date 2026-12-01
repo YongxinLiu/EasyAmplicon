@@ -90,6 +90,21 @@
     The resulting .fastq files will be saved in the output/ directory.
     ```
 
+    # ENA 公开 FASTQ，可直接 wget。replicate1/2/3 对应 HY*_1/2/3。
+    # S1 = HY1，S2 = HY2，Zymo = HY3。每个文件约 50 MB。
+    mkdir -p seq
+    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/011/SRR23176511/SRR23176511_1.fastq.gz -O seq/HY1_1.fq.gz
+    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/010/SRR23176510/SRR23176510_1.fastq.gz -O seq/HY1_2.fq.gz
+    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/009/SRR23176509/SRR23176509_1.fastq.gz -O seq/HY1_3.fq.gz
+    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/008/SRR23176508/SRR23176508_1.fastq.gz -O seq/HY2_1.fq.gz
+    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/007/SRR23176507/SRR23176507_1.fastq.gz -O seq/HY2_2.fq.gz
+    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/006/SRR23176506/SRR23176506_1.fastq.gz -O seq/HY2_3.fq.gz
+    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/015/SRR23176515/SRR23176515_1.fastq.gz -O seq/HY3_1.fq.gz
+    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/014/SRR23176514/SRR23176514_1.fastq.gz -O seq/HY3_2.fq.gz
+    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/012/SRR23176512/SRR23176512_1.fastq.gz -O seq/HY3_3.fq.gz
+    # SAMN32783183 / SRR23176516 是 PacBio Sequel II（HS_pacbio_replicate3），不是 Nanopore。
+    # wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/016/SRR23176516/SRR23176516_subreads.fastq.gz -O seq/HS_pacbio_replicate3.fq.gz
+
     # # This code block can be run in RStudio after uncommenting with Ctrl + Shift + C
     # # 本段代码可在RStudio中Ctrl + Shift + C 取消注释“#”后运行
     # # Baidu Net Disk link for sequencing data download: https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315; File path: db/amplicon/Nanopore/seq
