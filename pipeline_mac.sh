@@ -56,7 +56,7 @@
     csvtk -t stat result/metadata_raw.txt
     # 元数据至少3列，首列为样本ID(SampleID)，结尾列为描述(Description)
     # cat查看文件，-A显示符号，"|"为管道符实现命令连用，head显示文件头，-n3控制范围前3行
-    # 如果报错，说明用的是 mac 的 cat，需要参数未 -e 的这一行
+    # 如果报错，说明用的是 mac 的 cat，需要参数为 -e 的这一行
     # cat -e result/metadata_raw.txt | head -n3
     cat -A result/metadata_raw.txt | head -n3
     # windows用户结尾有^M，运行sed命令去除，再用cat -A检查
