@@ -8,7 +8,7 @@
     # System requirement(系统要求): Windows 10+ / Mac OS 10.12+ / Ubuntu 20.04+
     # Reference(引文): Liu, et al. 2023. EasyAmplicon: An easy-to-use, open-source, reproducible, and community-based pipeline for amplicon data analysis in microbiome research. iMeta 2: e83. https://doi.org/10.1002/imt2.83
     # Yousuf, et al. 2024. Unveiling microbial communities with EasyAmplicon: A user-centric guide to perform amplicon sequencing data analysis. iMetaOmics 1: e42. https://doi.org/10.1002/imo2.42
-    # Luo, et al. 2025. EasyAmplicon 2: Expanding PacBio and Nanopore Long Amplicon Sequencing Analysis Pipeline for Microbiome. Advanced Science 12: https://doi.org/10.1002/advs.202512447
+    # Luo, et al. 2026. EasyAmplicon 2: Expanding PacBio and Nanopore Long Amplicon Sequencing Analysis Pipeline for Microbiome. Advanced Science 13: https://doi.org/10.1002/advs.202512447
 
     # Set work directory (wd, 工作目录) & database (db, 数据库)
     # Initial environmental variables and enter work directory(添加环境变量，并进入工作目录)
@@ -634,7 +634,7 @@
        -w 183 -v 149 -s 7 -l 10 -L Class \
        -o result/compare/${compare}.manhattan.c.legend.pdf
 
-### 1.5 单个特征的绘制
+### 1.5 Plot features (单个特征的绘制)
 
     # 筛选显示差异ASV，按KO组丰度降序列，取ID展示前10
     awk '$4<0.05' result/compare/KO-WT.txt | sort -k7,7nr | cut -f1 | head
@@ -655,24 +655,24 @@
       --width 89 --height 59 \
       --group Group --output result/compare/feature_
 
-### 1.5 三元图
+### 1.5 Ternary plot (三元图)
 
-  #参考示例见：result\compare\ternary\ternary.Rmd 文档
-  #备选教程[246.三元图的应用与绘图实战](https://mp.weixin.qq.com/s/3w3ncpwjQaMRtmIOtr2Jvw)
+    #参考示例见：result\compare\ternary\ternary.Rmd 文档
+    #备选教程[246.三元图的应用与绘图实战](https://mp.weixin.qq.com/s/3w3ncpwjQaMRtmIOtr2Jvw)
 
 
-## 2. STAMP输入文件准备
+## 2. STAMP input (输入文件)
 
-### 2.1 生成输入文件
+### 2.1 Generate input (生成输入文件)
 
-    Rscript ${sd}/format2stamp.R -h
+    # Rscript ${sd}/format2stamp.R -h
     mkdir -p result/stamp
     Rscript ${sd}/format2stamp.R --input result/otutab.txt \
       --taxonomy result/taxonomy.txt --threshold 0.01 \
       --output result/stamp/tax
     # 可选Rmd文档见result/format2stamp.Rmd
 
-### 2.2 绘制扩展柱状图和表
+### 2.2 Extended-bar plot (扩展柱状图)
 
     compare="KO-WT"
     # 替换ASV(result/otutab.txt)为属(result/tax/sum_g.txt)
@@ -681,15 +681,15 @@
       --input result/stamp/tax_5Family.txt --metadata result/metadata.txt \
       --group Group --compare ${compare} --threshold 0.1 \
       --method "t.test" --pvalue 0.05 --fdr "none" \
-      --width 280 --height 159 \
+      --width 320 --height 159 \
       --output result/stamp/${compare}
     # 可选Rmd文档见result/CompareStamp.Rmd
 
-## 3. LEfSe输入文件准备
+## 3. LEfSe input (输入文件)
 
     ### 3.1. 命令行生成文件
     # 可选命令行生成输入文件
-    Rscript ${sd}/format2lefse.R -h
+    # Rscript ${sd}/format2lefse.R -h
     mkdir -p result/lefse
     # threshold控制丰度筛选以控制作图中的枝数量
     Rscript ${sd}/format2lefse.R --input result/otutab.txt \
@@ -707,14 +707,14 @@
     #方法3. LEfSe官网在线使用
 
 
-# 25、QIIME 2分析流程
+# 25、QIIME 2 pipeline (分析流程)
 
     # 代码详见 qiime2/pipeline_qiime2.sh
 
 
-# 31、功能预测
+# 31、Function prediction (功能预测)
 
-## 1. PICRUSt功能预测
+## 1. PICRUSt function prediction (功能预测)
 
 ### PICRUSt 1.0
 

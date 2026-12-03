@@ -645,7 +645,7 @@
        -w 183 -v 149 -s 7 -l 10 -L Class \
        -o result/compare/${compare}.manhattan.c.legend.pdf
 
-### 1.5Drawing of individual features
+### 1.5 Plot features
 
     # Differential ASV was screened and displayed in descending order by abundance of KO group, and the top 10 were displayed by ID
     awk '$4<0.05' result/compare/KO-WT.txt | sort -k7,7nr | cut -f1 | head
@@ -665,14 +665,15 @@
       --width 89 --height 59 \
       --group Group --output result/compare/feature_
 
-### 1.5 Ternary Diagram
+### 1.5 Ternary plot
 
-  #For reference examples, see: result\compare\ternary\ternary. RMD documentation
-  #Alternative Tutorial[246.Application and Drawing Practice of Ternary Diagrams](https://mp.weixin.qq.com/s/3w3ncpwjQaMRtmIOtr2Jvw)
+    #For reference examples, see: result\compare\ternary\ternary. RMD documentation
+    #Alternative Tutorial[246.Application and Drawing Practice of Ternary Diagrams](https://mp.weixin.qq.com/s/3w3ncpwjQaMRtmIOtr2Jvw)
 
-## 2. STAMP input file preparation
 
-### 2.1 Generate an input file
+## 2. STAMP input
+
+### 2.1 Generate input
 
     Rscript ${db}/script/format2stamp.R -h
     mkdir -p result/stamp
@@ -681,7 +682,7 @@
       --output result/stamp/tax
     # Optional RMD documentation see result/format2stamp. Rmd
 
-### 2.2 Plot extended column charts and tables
+### 2.2 Extended-bar plot
 
     compare="KO-WT"
     # Replace ASV (result/otutab.txt) with genus (result/tax/sum_g.txt)
@@ -720,9 +721,9 @@
     # See the code for details qiime2/pipeline_qiime2.sh
 
 
-# 31、Feature prediction
+# 31、Function prediction
 
-## 1. PICRUSt Feature prediction
+## 1. PICRUSt prediction
 
     # PICRUSt 1.0
     # Method 1. Utilize http://www.ehbio.com/ImageGP for online analysis of gg/otutab.txt
