@@ -1116,7 +1116,7 @@
     
     # 方法1. 下载安装包并解压 
     # 下载安装包，备用链接见百度云：https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315
-    wget -c ftp://download.nmdc.cn/tools/conda/picrust2.tar.gz
+    wget -c ftp://download.nmdc.cn/tools/amplicon/picrust2.tar.gz
     # 指定安装目录并解压
     mkdir -p ~/miniconda3/envs/picrust2
     tar -xvzf picrust2.tar.gz -C ~/miniconda3/envs/picrust2
@@ -1125,12 +1125,13 @@
     conda unpack
 
     # 方法2. 直接安装或打包安装环境
+    # Latest version see https://bioconda.github.io/recipes/picrust2/README.html#package-picrust2
     n=picrust2
-    conda create -n ${n} -c bioconda -c conda-forge ${n}=2.3.0_b
+    conda create -n ${n} -c bioconda -c conda-forge ${n}=2.6.4
     # 加载环境
     conda activate ${n}
     # 打包环境(可选)
-    conda pack -n ${n} -o ${n}.tar.gz
+    conda pack -n ${n} -o ${n}.6.4.tar.gz
 
 
 # 常见问题
