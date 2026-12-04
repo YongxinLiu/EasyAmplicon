@@ -1,43 +1,41 @@
 [TOC]
 
-# EasyAmplicon 2 PacBio Pipeline分析流程 (Usearch/Vsearch)
+# EasyAmplicon 2 PacBio Pipeline (分析流程)
 
     # Author作者: Yong-xin Liu(刘永鑫),Tong Chen(陈同), Hao Luo(罗豪), Defeng Bai(白德凤), et al.
-    # Update更新时间: 2026-11-28
+    # Update更新时间: 2026-12-7
     # Version版本: 2.2
     # Set the working directory (wd) and the software/database directory (db)
     # Most of the pipeline runs in linux bash
     # **The following 4 lines must be run every time you open RStudio**, you can optionally replace ${db} with your EasyMicrobiome installation location
     # **每次打开Rstudio必须运行下面4行 Run it**，可选替换${db}为EasyMicrobiome安装位置
+
+    # Deault in Windows subsystem for linux or Linux
     wd=/mnt/d/amplicon/pacbio
-    db=/mnt/d/EasyMicrobiome
+    db=/mnt/d/db/EasyMicrobiome
     PATH=$PATH:${db}/script:${db}/linux
     mkdir -p $wd && cd ${wd}
     mkdir -p seq result temp 
 
-    # Git Bash only. Do not run with the Linux block above.
+    # (Option) Git Bash only. Do not run with the Linux block above.
     # Comment out the Linux block first, then uncomment the lines below.
     # 仅 Git Bash 使用，不要和上面的 Linux 初始化一起运行。
-    # 先注释掉 Linux 块，再取消下面几行的注释。
-    # wd=/d/amplicon/pacbio
-    # db=/d/EasyMicrobiome
-    # PATH=$PATH:${db}/win
-    # cd ${wd}
+    wd=/d/amplicon/pacbio
+    db=/d/db/EasyMicrobiome
+    PATH=$PATH:${db}/win
+    cd ${wd}
 
-## 1. Start files起始文件
-
-    # 1. Analysis pipeline 分析流程: pipeline.sh
-    # 2. Sample metadata 样本元信息: result/metadata.txt
-    # 3. Sequencing data测序数据: `seq/*.fq.gz`结尾
+## 1. Start files (起始文件)
     
-### 1.1. Metadata/Design元数据/实验设计
+### 1.1. Metadata/Design (元数据/实验设计)
 
-    # Prepare the sample metadata file准备样本元数据: result/metadata.txt
+    # Prepare the sample metadata file: result/metadata.txt (准备样本元数据)
+    # Demo file copy from EasyAmplicon/PacBio/result/metadata.txt
     # Use csvtk to count the rows (number of samples, excluding header) and columns of the table. -t sets the column separator to tab, default is comma.
     # csvtk统计表行(样本数，不含表头)列数，-t设置列分隔为制表符，默认为;
     csvtk -t stat result/metadata.txt
-    # The metadata must have at least 3 columns: the first column is the sample ID (SampleID), and the last column is the description (Description).
-    # 元数据至少3列，首列为样本ID(SampleID)，结尾列为描述(Description)
+    # The metadata must have at least 3 columns: SampleID, Group, and the ENA run accession in column 3.
+    # 元数据至少3列：样本ID(SampleID)、分组(Group)、第3列为 ENA 下载编号(Description)
     # Use 'cat -A' to view the file with non-printing characters. '|' is a pipe to chain commands. 'head -n3' displays the first 3 lines.
     # cat查看文件，-A显示符号，"|"为管道符实现命令连用，head显示文件头，-n3控制范围前3行
     cat -A result/metadata.txt | head -n3
@@ -46,23 +44,19 @@
     sed -i 's/\r//g' result/metadata.txt
     cat -A result/metadata.txt | head -n3
 
-### 1.2. Sequencing data测序数据
+### 1.2. Sequencing data (测序数据)
 
+    # Test data download 测试数据下载
     # 与 Nanopore 同一 BioProject PRJNA925180。S1=HY1，S2=HY2，Zymo=HY3。
-    # ENA 提供的是 Sequel II subreads，每个文件约 1–1.5 MB。
-    mkdir -p seq
-    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/002/SRR23176502/SRR23176502_subreads.fastq.gz -O seq/HY1_1.fq.gz
-    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/091/SRR23176491/SRR23176491_subreads.fastq.gz -O seq/HY1_2.fq.gz
-    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/080/SRR23176480/SRR23176480_subreads.fastq.gz -O seq/HY1_3.fq.gz
-    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/069/SRR23176469/SRR23176469_subreads.fastq.gz -O seq/HY2_1.fq.gz
-    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/058/SRR23176458/SRR23176458_subreads.fastq.gz -O seq/HY2_2.fq.gz
-    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/055/SRR23176455/SRR23176455_subreads.fastq.gz -O seq/HY2_3.fq.gz
-    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/025/SRR23176525/SRR23176525_subreads.fastq.gz -O seq/HY3_1.fq.gz
-    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/024/SRR23176524/SRR23176524_subreads.fastq.gz -O seq/HY3_2.fq.gz
-    wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/SRR231/013/SRR23176513/SRR23176513_subreads.fastq.gz -O seq/HY3_3.fq.gz
-
-    # Baidu Net Disk link for sequencing data download: https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315; File path: db/pacbio/seq
-    # 测序数据下载百度网盘链接：https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315；文件路径：db/pacbio/seq
+    # EBI原始数据链接：第3列是 ENA run。11位编号的目录是 0 加末两位。每个 subreads 文件约 1–1.5 MB。
+    # tail -n+2 result/metadata.txt | while read id group srr; do wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/${srr:0:6}/0${srr: -2}/${srr}/${srr}_subreads.fastq.gz -O seq/${id}.fq.gz; done
+    # Backup download (备用http链接)
+    wget -c http://www.imeta.science/github/EasyAmplicon/pacbio/seq/HY1R1.fq.gz -O seq/HY1R1.fq.gz
+    # 按实验设计编号批量下载并改名
+    awk '{system("wget -c http://www.imeta.science/github/EasyAmplicon/pacbio/seq/"$1".fq.gz -O seq/"$1".fq.gz")}' \
+        <(tail -n+3 result/metadata.txt)
+    # Baidu Net Disk link for sequencing data download
+    # 测序数据百度网盘链接：https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315 db/amplicon/pacbio/seq
     # The full-length amplicon sequencing results from third-generation sequencing (PacBio or Nanopore) usually consist of one compressed fq/fastq.gz file per sample.
     # 公司返回的三代（Pacbio或者Nanopore）全长扩增子测序结果，通常为一个样品只有一个fq/fastq.gz格式压缩文件
     # If the sequencing data is in a .gz compressed file, it sometimes needs to be decompressed with gunzip before use. Vsearch can usually read compressed files directly.
@@ -71,13 +65,13 @@
     # Use 'zless' to view compressed files page by page (space to scroll, q to quit); 'head' displays the first 10 lines by default, -n specifies the number of lines.
     # zless按页查看压缩文件，空格翻页、q退出；head默认查看前10行，-n指定行
     ls -sh seq/
-    head seq/HY1_1.fq
+    head seq/HY1R1.fq
     # The lines are too long, so we view only the first 60 characters of each line.
     # 每行太长，指定查看每行的1-60个字符
-    head seq/HY1_1.fq | cut -c 1-60
+    head seq/HY1R1.fq | cut -c 1-60
     # Use seqkit to get statistics of the sequencing data.
     # 统计测序数据，依赖seqkit程序
-    seqkit stat seq/HY1_1.fq
+    seqkit stat seq/HY1R1.fq
     # Batch process all sequencing files and summarize the statistics in a table.
     # 批量统计测序数据并汇总表
     seqkit stat seq/*.fq > result/seqkit.txt
@@ -94,40 +88,36 @@
     # Decompress the Silva database. You need to download it from the official website or the Baidu Net Disk (https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315; db/amplicon/silva).
     # 解压Silva数据库，需自行从官网或百度网盘 (https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315; db/amplicon/silva) 下载
 
-    # Save SILVA_modified.fasta to ${db}/usearch/
-    # 将SILVA数据库SILVA_modified.fasta保存在${db}/usearch/
+    # Save SILVA_138.2_SSURef_NR99_tax_modified.fasta to ${db}/usearch/
+    # 将SILVA数据库SILVA_138.2_SSURef_NR99_tax_modified.fasta保存在${db}/usearch/
 
     # Save silva_nr99_v138.1_train_DADA2.fa.gz to ${db}/DADA2/
     # 将SILVA数据库silva_nr99_v138.1_train_DADA2.fa.gz保存在${db}/DADA2/
 
     # Save other optional databases to ${db}/usearch/, for example:
-    # 将其他可选数据库从百度网盘 (https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315; db/amplicon/usearch)保存到${db}/usearch/目录，例如：
-    #   sintax_defalut_emu_database.fasta.gz, emu_default.zip
-    #   sintax_ncbi_database.fasta.gz
-    #   gtdb_sintax_database.fasta.gz
-    gunzip ${db}/usearch/sintax_defalut_emu_database.fasta.gz
-    seqkit stat ${db}/usearch/sintax_defalut_emu_database.fasta    
-    # sudo install unzip
-    unzip /mnt/d/EasyMicrobiome/usearch/emu_default.zip
-    mv emu_default /mnt/d/EasyMicrobiome/usearch/
+    # 将其他可选数据库从百度网盘 (https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315; db/amplicon/usearch)保存到db/amplicon/usearch/目录，例如：
+    gunzip $db/../amplicon/usearch/SILVA_138.2_SSURef_NR99_tax_modified.fasta.gz
+    seqkit stat $db/../amplicon/usearch/SILVA_138.2_SSURef_NR99_tax_modified.fasta
+    gunzip $db/../amplicon/usearch/default_emu_2025.fasta.gz
+    seqkit stat $db/../amplicon/usearch/default_emu_2025.fasta
     
-## 2. Reads rename and merge序列重命名和合并
+## 2. Reads rename and merge (序列重命名和合并)
 
     # Example of renaming a single sequence file 单个序列改名测试
-    i=HY1_1
+    i=HY1R1
     usearch -fastx_relabel seq/${i}.fq -fastqout temp/${i}.rename.fq -prefix ${i}.
     head temp/${i}.rename.fq | cut -c1-60
     
     # Batch reads rename 批量序列重命名
     time for i in `tail -n+2 result/metadata.txt|cut -f1`;do
      usearch -fastx_relabel seq/${i}.fq -fastqout temp/${i}.rename.fq -prefix ${i}.
-    done &
+    done 
     # For vsearch method refer to "FAQ 2"
 
-### 2.2 Merge renamed reads改名后序列整合
+### 2.2 Merge renamed reads (改名后序列整合)
 
     cat temp/*.rename.fq > temp/all.fastq
-    # File size查看文件大小353 M
+    # File size查看文件大小346 M
     ls -lsh temp/all.fastq
 
 ## 3. Cut primers and quality control切除引物与质控
@@ -176,9 +166,9 @@
       
     # Method2. 97% OTU clustering 聚类
     # 3s, produced 264 OTUs, and removed 4 chimeras.
-    # time usearch -cluster_otus temp/uniques.fa -minsize 2 \
-    #   -otus temp/otus.fa \
-    #   -relabel OTU_
+    time usearch -cluster_otus temp/uniques.fa -minsize 2 \
+      -otus temp/otus.fa \
+      -relabel OTU_
  
     # Rename sequences: Change Zotu to ASV for easy identification.
     #修改序列名：Zotu改为ASV方便识别
@@ -195,12 +185,13 @@
     # Option 1. Chimera removal with vsearch + SILVA (Suggest skip 建议跳过)
     # 800M数据库，16GB直接终端3次奔溃，需关闭其他应用，或在32G内存电脑成功 ~1min
     vsearch --uchime_ref temp/otus.fa \
-      -db ${db}/usearch/SILVA_modified.fasta \
+      -db ${db}/../amplicon/usearch/SILVA_138.2_SSURef_NR99_tax_modified.fasta \
       --nonchimeras result/raw/otus.fa
-    # 1m, 19 chimeras
+    # 1m, 19 (5.7%) chimeras, 271 (81.9%) non-chimeras
+    seqkit stat result/raw/otus.fa
 
     # Option 2. Do not remove chimeras不去嵌合
-    cp -f temp/otus.fa result/raw/otus.fa
+    # cp -f temp/otus.fa result/raw/otus.fa
 
 ## 5. Feature table 特征表构建和筛选
 
@@ -213,13 +204,6 @@
 
 ### 5.1 Generate a feature table 生成特征表
 
-    # vsearch generates a feature table
-    # id(1): 100% similarity alignment: 22148 of 86454 (25.62%), real time 8m16s
-    # time vsearch --usearch_global temp/filtered.fa \
-    #   --db result/raw/otus.fa \
-    #   --id 1 --threads 4 \
-    # 	--otutabout result/raw/otutab.txt
-    	
     # id(0.97)推荐：(更高数据使用率，更快)82408 of 86454 (95.32%), time 2m53s
     time vsearch --usearch_global temp/filtered.fa \
       --db result/raw/otus.fa \
@@ -233,20 +217,19 @@
 
 ### 5.2 Taxonomic annotation, and/or removal of plastids and non-Bacteria 物种注释，且/或去除质体和非细菌
 
-    # Method1. sintax annotation
-    # 方法1. vsearch sintax注释
+    # Option 1. vsearch sintax annotation (注释)
     # Taxonomic annotation - remove plastids and non-bacteria/archaea and calculate the proportion (optional).
     # The SILVA database (SILVA_138.2_SSURef_NR99_tax_silva.fasta) is better for annotating eukaryotic and plastid sequences.
     # SILVA数据库(SILVA_138.2_SSURef_NR99_tax_silva.fasta)更好注释真核、质体序列
-    # Modify the format of the SILVA database (SILVA_138.2_SSURef_NR99_tax_silva.fasta) to adapt to the annotation code (download the converted database file SILVA_modified.fasta from Baidu Net Disk).
-    # 修改SILVA数据库(SILVA_138.2_SSURef_NR99_tax_silva.fasta)格式以适应注释代码（百度网盘下载已转换好的数据库文件SILVA_modified.fasta）
-    # python database_silva.py outputs the database file SILVA_modified.fasta, which contains species and strain information.
-    # python database_silva.py 输出数据库文件SILVA_modified.fasta，包含种和株系的信息
-    # sintax_defalut_emu_database.fasta is from emu pipeline
+    # Modify the format of the SILVA database (SILVA_138.2_SSURef_NR99_tax_silva.fasta) to adapt to the annotation code (download the converted database file SILVA_138.2_SSURef_NR99_tax_modified.fasta from Baidu Net Disk).
+    # 修改SILVA数据库(SILVA_138.2_SSURef_NR99_tax_silva.fasta)格式以适应注释代码（百度网盘下载已转换好的数据库文件SILVA_138.2_SSURef_NR99_tax_modified.fasta）
+    # python database_silva.py outputs the database file SILVA_138.2_SSURef_NR99_tax_modified.fasta, which contains species and strain information.
+    # python database_silva.py 输出数据库文件SILVA_138.2_SSURef_NR99_tax_modified.fasta，包含种和株系的信息
+    # default_emu_2025.fasta is from emu pipeline
     # The confidence threshold is usually 0.6/0.8. The minimum for vsearch is 0.1. usearch can optionally be set to 0 to output the most similar species annotation for observing potential classifications. Takes 1m 58s.
     # 置信阈值通常0.6/0.8，vserch最低0.1/usearch可选0输出最相似物种注释用于观察潜在分类,1m58s
     vsearch --sintax result/raw/otus.fa \
-      --db ${db}/usearch/sintax_defalut_emu_database.fasta \
+      --db ${db}/../amplicon/usearch/default_emu_2025.fasta \
       --sintax_cutoff 0.1 \
       --tabbedout result/raw/otus.sintax 
     head result/raw/otus.sintax 
@@ -263,8 +246,8 @@
     # 统计污染比例文件result/raw/otutab_nonBac.txt和过滤细节otus.sintax.discard
     # For fungal ITS data, please use the otutab_filter_nonFungi.R script to filter only fungi.
     # 真菌ITS数据，请改用otutab_filter_nonFungi.R脚本，只筛选真菌
-    # linux下运行不成功，可切换到windows git bash中运行，且不关闭；改名termianl为git
-    # cd /d/amplicon/pacbio; db=/d/EasyMicrobiome
+
+    # 切换到windows git bash中运行，改名termianl为git，运行21-24行初始化
     Rscript ${db}/script/otutab_filter_nonBac.R -h # Display parameter description / 显示参数说明
     Rscript ${db}/script/otutab_filter_nonBac.R \
       --input result/raw/otutab.txt \
@@ -297,7 +280,7 @@
     #注意最小值，如7333、分位数，或查看result/raw/otutab_nonBac.stat中样本详细数据量，用于重采样
 
 
-    # Method方法2. emu annotation注释(可选)
+    # Option 2. emu annotation (注释)
     # cutadapt by each sample
     for fq in temp/*.rename.fq; do
       sample=$(basename "$fq" .rename.fq)
@@ -306,21 +289,20 @@
         -m 1000 -M 1800 -j 8 \
         -o "temp/${sample}.filtered.fq" "$fq";
     done
-    # emu quantify (可选,~1h)
+    # emu quantify abundance (丰度估计,~1h)
+    # 首次使用下载并解压数据 网盘  /db/amplicon/emu_db_mar2026.zip
+    # unzip /mnt/d/db/amplicon/emu_db_mar2026.zip -d /mnt/d/db/amplicon/
     for fastq in temp/*.filtered.fq; do
     sample=$(basename "$fastq" .filtered.fq)
-    # Create a directory for each sample 为每个样本创建输出目录
     mkdir -p "result/emu/$sample"
-    # emu abundance丰度估计
     emu abundance "$fastq" \
       --type map-pb \
-      --db /mnt/d/EasyMicrobiome/usearch/emu_default \
+      --db /mnt/d/db/amplicon/emu_db_mar2026 \
       --output-dir "result/emu/$sample" \
       --threads 4
     done
 
-
-### 5.3 Normalization by subsampling 等量抽样标准化
+### 5.3 Normalization by subsampling (等量抽样标准化)
 
     # Normlize by subsample 通过子抽样进行标准化
     # Use the vegan package for equal resampling. The input is the feature table in reads count format: result/otutab.txt.
@@ -329,16 +311,17 @@
     # 可指定输入文件、抽样量和随机数，输出抽平表result/otutab_rare.txt和多样性alpha/vegan.txt
     mkdir -p result/alpha
     Rscript ${db}/script/otutab_rare.R --input result/otutab.txt \
-      --depth 7333 --seed 1 \
+      --depth 6800 --seed 1 \
       --normalize result/otutab_rare.txt \
       --output result/alpha/vegan.txt
     usearch -otutab_stats result/otutab_rare.txt \
       -output result/otutab_rare.stat
     cat result/otutab_rare.stat
 
-## 6. Alpha diversity α多样性
 
-### 6.1. Calculate alpha diversity 计算α多样性
+## 6. Alpha diversity (α多样性)
+
+### 6.1. Calculate alpha diversity (计算α多样性)
 
     # Use USEARCH to calculate 14 alpha diversity indices (Chao1 has errors, do not use).
     # 使用USEARCH计算14种alpha多样性指数(Chao1有错勿用)
@@ -346,7 +329,7 @@
     usearch -alpha_div result/otutab_rare.txt \
       -output result/alpha/alpha.txt
 
-### 6.2. Calculate rarefaction richness 计算稀释丰富度
+### 6.2. Calculate rarefaction richness (计算稀释丰富度)
 
     # Rarefaction curve: Take the number of OTUs in 1%-100% of the sequences, sampling without replacement each time.
     # 稀释曲线：取1%-100%的序列中OTUs数量，每次无放回抽样
@@ -360,7 +343,7 @@
     # 样本测序量低出现非数值"-"的处理，详见常见问题8
     sed -i "s/-/\t0.0/g" result/alpha/alpha_rare.txt
 
-### 6.3. Filter by abundance 筛选高丰度菌
+### 6.3. Filter by abundance (丰度筛选)
 
     # Calculate the mean of each feature. If there are groups, calculate the group means. You need to modify the group column name according to the experimental design metadata.txt.
     # 计算各特征的均值，有组再求分组均值，需根据实验设计metadata.txt修改组列名
@@ -378,8 +361,7 @@
       --group Group --thre 0 \
       --scale TRUE --zoom 100 --all TRUE --type mean \
       --output result/otutab_mean.txt
-    # The result is the mean of all samples and each group.
-    # 结果为全部和各组均值
+    # The result is the mean of all samples and each group (结果为全部和各组均值)
     head -n3 result/otutab_mean.txt
 
     # For example, filter by an average abundance of >0.1% (you can choose 0.5 or 0.05) to get the OTU combination for each group. i=3 means starting from the third column. If you want to keep the 'all' column, change it to i=2. Here, the 'all' column is kept for drawing a Venn diagram for four-group comparison.
@@ -396,7 +378,7 @@
     # You can also draw Venn, upSetView, and Sankey diagrams at http://www.ehbio.com/ImageGP.
     # 也可在 http://www.ehbio.com/ImageGP 绘制Venn、upSetView和Sanky
 
-## 7. Beta diversity β多样性
+## 7. Beta diversity (β多样性)
 
     # The results have multiple files, so a directory is needed.
     #结果有多个文件，需要目录
@@ -466,7 +448,7 @@
 # 用户可根据自己的需求选择
 ```
 
-# EasyAmplicon 2 PacBio Pipeline 分析流程 (DADA2,选学，视频待更新)
+# EasyAmplicon 2 PacBio Pipeline 分析流程 (DADA2,选学)
 
 ```
   # Before you run this pipeline for the first time, you must ensure that DADA2 and other R packages that the script depends on have been installed. This step only needs to be done once.
@@ -486,77 +468,18 @@
   # Note: When installing DADA2, a large amount of compilation and installation information may appear in the console. Please wait patiently for it to complete. If you encounter problems, please check your R language environment or network connection according to the prompt.
   # 注意： 安装DADA2时，控制台可能会出现大量的编译和安装信息，请耐心等待其完成。如果遇到问题，请根据提示信息检查您的R语言环境或网络连接。
 ```
-     # Define paths for input, output, metadata, and the R script
-       # INPUT_DIR: Directory containing the raw FASTQ sequence files.
-       # OUTPUT_DIR: Directory where the DADA2 analysis results will be saved.
-       # METADATA: Path to the metadata file, which should contain sample information.
-       # SCRIPT_PATH: Path to the R script that will be executed.
-       # TAXONOMY_DB: Path to the taxonomy database file.
-     # 定义输入、输出、元数据和R脚本的路径
-       # INPUT_DIR: 包含原始FASTQ序列文件的目录。
-       # OUTPUT_DIR: 用于保存DADA2分析结果的目录。
-       # METADATA: 元数据文件的路径，应包含样本信息。
-       # SCRIPT_PATH: 将要执行的R脚本的路径。
-       # TAXONOMY_DB: 物种注释数据库文件的路径。
-       INPUT_DIR="/mnt/d/amplicon/pacbio/seq"
-       OUTPUT_DIR="/mnt/d/amplicon/pacbio/result/pacbio_dada2_output"
-       METADATA="/mnt/d/amplicon/pacbio/result/metadata.txt"
-       SCRIPT_PATH="${db}/script/DADA2_PB.R"
-       TAXONOMY_DB="${db}/DADA2/silva_nr99_v138.1_train_DADA2.fa.gz"
-       # Run the R script using Rscript
-       # This command executes the DADA2_PB.R script with several command-line arguments.
-       # --input_dir: Specifies the directory with the input FASTQ files.
-       # --output_dir: Specifies the directory to store the output results.
-       # --metadata_file: Provides the path to the metadata file.
-       # --taxonomy_db: Provides the path to the taxonomy database.
-       # --threads: Sets the number of threads for parallel processing to improve performance.
-       # 使用 Rscript 运行 R 脚本
-       # 该命令使用多个命令行参数执行 DADA2_PB.R 脚本。
-       # --input_dir: 指定输入FASTQ文件所在的目录。
-       # --output_dir: 指定存放输出结果的目录。
-       # --metadata_file: 提供元数据文件的路径。
-       # --taxonomy_db: 提供物种注释数据库的路径。
-       # --threads: 设置用于并行处理的线程数，以提高性能。
+
+       db="/d/db/EasyMicrobiome"
+       # Rscript ${db}/script/DADA2_PB.R -h
+       TAXONOMY_DB="/d/db/amplicon/dada2/silva_nr99_v138.1_train_DADA2.fa.gz"
        Rscript ${db}/script/DADA2_PB.R \
-           --input_dir ${INPUT_DIR} \
-           --output_dir ${OUTPUT_DIR} \
-           --metadata_file ${METADATA} \
+           --input_dir seq/ \
+           --output_dir temp/dada2 \
+           --metadata_file result/metadata.txt \
            --taxonomy_db ${TAXONOMY_DB} \
            --threads 8
 
-       # --- DADA2_PB.R --help information ---
-       # --- DADA2_PB.R 的 --help 帮助信息 ---
-       # usage: DADA2_PB.R [-h] --input_dir INPUT_DIR --output_dir OUTPUT_DIR
-       #                   --metadata_file METADATA_FILE [--fwd_primer FWD_PRIMER]
-       #                   [--rev_primer REV_PRIMER] [--min_len MIN_LEN]
-       #                   [--max_len MAX_LEN] [--max_ee MAX_EE] [--threads THREADS]
-       #
-       # DADA2 pipeline for PacBio data. (用于PacBio数据的DADA2流程)
-       #
-       # options:
-       #   -h, --help            show this help message and exit
-       #   --input_dir INPUT_DIR
-       #                         Path to the directory containing input FASTQ files.
-          (输入FASTQ文件所在目录的路径)
-       #   --output_dir OUTPUT_DIR
-       #                         Path to the directory where results will be saved.
-          (用于保存结果的目录路径)
-       #   --metadata_file METADATA_FILE
-       #                         Path to the metadata file. Must contain a 'SampleID' column.
-          (元数据文件路径，必须包含'SampleID'列)
-       #   --fwd_primer FWD_PRIMER
-       #                         Forward primer sequence (e.g., 27F). (正向引物序列，例如27F)
-       #   --rev_primer REV_PRIMER
-       #                         Reverse primer sequence (e.g., 1492R). (反向引物序列，例如1492R)
-       #   --min_len MIN_LEN     Minimum length of reads to keep after filtering.
-          (过滤后保留序列的最小长度)
-       #   --max_len MAX_LEN     Maximum length of reads to keep after filtering.
-          (过滤后保留序列的最大长度)
-       #   --max_ee MAX_EE       Maximum expected errors allowed. (允许的最大期望误差)
-       #   --threads THREADS     Number of threads for multithreading. (用于多线程的线程数)
-       #   --taxonomy_db TAXONOMY_DB    Path to the taxonomy database file (e.g., SILVA, GTDB). (物种注释数据库文件路径，例如SILVA、GTDB)
-# PICRUSt2 Functional Prediction
-# PICRUSt2功能预测
+# PICRUSt2 Functional Prediction (功能预测)
 
     # (Optional) PICRUSt2 (Linux/Linux subsystem on Windows, requires >16GB memory)
     # (可选)PICRUSt2(Linux/Windows下Linux子系统，要求>16GB内存)
@@ -611,17 +534,14 @@
     # 统计各层级特征数量
     wc -l KEGG*
 
-# Evolution Tree
-# Evolution进化树
+# Evolution Tree (Evolution进化树)
 
-    # Switch to gitbash
-    #切换gitbash
+    # Switch to gitbash Goto line 21-26
     cd ${wd}
     mkdir -p result/tree
     cd ${wd}/result/tree
 
-## Filter high-abundance/specified features
-## 筛选高丰度/指定的特征
+## Filter by abundance/specified features (筛选高丰度/指定的特征)
 
     # Method 1. Filter features by abundance, usually 0.001 or 0.005, and the number of OTUs is in the range of 30-150.
     #方法1. 按丰度筛选特征，一般选0.001或0.005，且OTU数量在30-150个范围内
@@ -648,13 +568,10 @@
     # sed '1 s/#OTU ID/OTUID/' otutab_sort.txt \
     #     | head -n101 > otutab.txt
 
-    # Modify the feature ID column name
-    #修改特征ID列名
+    # Modify the feature ID column name (修改特征ID列名)
     sed -i '1 s/#OTU ID/OTUID/' otutab.txt
-    # Extract IDs for sequence extraction
-    #提取ID用于提取序列
+    # Extract IDs for sequence extraction (提取ID用于提取序列)
     cut -f 1 otutab.txt > otutab_high.id
-
     # Filter the OTU sequences corresponding to high-abundance bacteria/specified differential bacteria.
     # 筛选高丰度菌/指定差异菌对应OTU序列
     usearch -fastx_getseqs ../otus.fa -labels otutab_high.id \
@@ -680,8 +597,7 @@
     paste otutab_high.tax temp > annotation.txt
     head -n 3 annotation.txt
 
-## Build a phylogenetic tree
-## 构建进化树
+## Phylogenetic tree (进化树)
 
     # The starting files are otus.fa (sequences) and annotation.txt (species and relative abundance) in the result/tree directory.
     # 起始文件为 result/tree目录中 otus.fa(序列)、annotation.txt(物种和相对丰度)文件
@@ -691,11 +607,11 @@
 
     ### Method 1. Use IQ-TREE to quickly build an ML phylogenetic tree, takes 2m.
     ### 方法1. 利用IQ-TREE快速构建ML进化树，2m
-    # rm -rf iqtree
-    # mkdir -p iqtree
-    # iqtree -s otus_aligned.fas \
-    # -bb 1000 -redo -alrt 1000 -nt AUTO \
-    # -pre iqtree/otus
+    rm -rf iqtree
+    mkdir -p iqtree
+    iqtree -s otus_aligned.fas \
+    -bb 1000 -redo -alrt 1000 -nt AUTO \
+    -pre iqtree/otus
 
     ### Method 2. FastTree for fast tree building (Linux)
     ### 方法2. FastTree快速建树(Linux)
@@ -705,5 +621,5 @@
     # 该方法适合于大数据，例如几百个OTUs的系统发育树！
     # On Ubuntu, you can use `sudo apt install fasttree` to install fasttree.
     # Ubuntu上安装fasttree可以使用`sudo apt install fasttree`
-    cd result/tree
-    fasttree -gtr -nt otus_aligned.fas > otus.nwk
+    # fasttree -gtr -nt otus_aligned.fas > otus.nwk
+    
