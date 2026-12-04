@@ -3,7 +3,7 @@
 # EasyAmplicon 2 PacBio Pipeline (分析流程)
 
     # Author作者: Yong-xin Liu(刘永鑫),Tong Chen(陈同), Hao Luo(罗豪), Defeng Bai(白德凤), et al.
-    # Update更新时间: 2026-12-7
+    # Update更新时间: 2026-12-6
     # Version版本: 2.2
     # Set the working directory (wd) and the software/database directory (db)
     # Most of the pipeline runs in linux bash

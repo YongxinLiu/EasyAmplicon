@@ -718,9 +718,9 @@
 
 ### PICRUSt 1.0
 
-    # 方法1. 使用 https://www.bic.ac.cn/ImageGP 在线分析 gg/otutab.txt
-    # 方法2. Linux服务器用户可参考"附录2. PICRUSt功能预测"实现软件安装和分析
-    # 然后结果使用STAMP/R进行差异比较
+    # 方法1. 使用 https://www.bic.ac.cn/ImageGP 左侧PICRUSt 分析 gg/otutab.txt
+    # 方法2. Linux用户可参考"附录2. PICRUSt功能预测"实现软件安装和分析
+    # 结果使用STAMP/R进行差异比较
     # R语言绘图
     # 输入文件格式调整
     l=L2
