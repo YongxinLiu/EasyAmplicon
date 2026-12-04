@@ -738,7 +738,6 @@
       --group Group --compare ${compare} --threshold 0 \
       --method wilcox --pvalue 0.05 --fdr 0.2 \
       --output result/picrust/
-    # 可对结果${compare}.txt筛选
     # 绘制指定组(A/B)的柱状图，按高分类级着色和分面
     Rscript ${sd}/compare_hierarchy_facet.R \
       --input result/picrust/${compare}.txt \
