@@ -14,16 +14,18 @@
     wd=/mnt/d/amplicon/pacbio
     db=/mnt/d/db/EasyMicrobiome
     PATH=$PATH:${db}/script:${db}/linux
+    conda activate easyamplicon2
+    export RHOME=$CONDA_PREFIX/lib/R
     mkdir -p $wd && cd ${wd}
     mkdir -p seq result temp 
 
     # (Option) Git Bash only. Do not run with the Linux block above.
     # Comment out the Linux block first, then uncomment the lines below.
     # 仅 Git Bash 使用，不要和上面的 Linux 初始化一起运行。
-    wd=/d/amplicon/pacbio
-    db=/d/db/EasyMicrobiome
-    PATH=$PATH:${db}/win
-    cd ${wd}
+    # wd=/d/amplicon/pacbio
+    # db=/d/db/EasyMicrobiome
+    # PATH=$PATH:${db}/win
+    # cd ${wd}
 
 ## 1. Start files (起始文件)
     
@@ -49,7 +51,10 @@
     # Test data download 测试数据下载
     # 与 Nanopore 同一 BioProject PRJNA925180。S1=HY1，S2=HY2，Zymo=HY3。
     # EBI原始数据链接：第3列是 ENA run。11位编号的目录是 0 加末两位。每个 subreads 文件约 1–1.5 MB。
-    # tail -n+2 result/metadata.txt | while read id group srr; do wget -c https://ftp.sra.ebi.ac.uk/vol1/fastq/${srr:0:6}/0${srr: -2}/${srr}/${srr}_subreads.fastq.gz -O seq/${id}.fq.gz; done
+    # wget -c http://www.imeta.science/github/EasyAmplicon/pacbio/seq/HY1R1.fq.gz -O seq/HY1R1.fq.gz
+    # # 按实验设计编号批量下载并改名
+    # awk '{system("wget -c http://www.imeta.science/github/EasyAmplicon/pacbio/seq/"$1".fq.gz -O seq/"$1".fq.gz")}' \
+    #     <(tail -n+3 result/metadata.txt)
     # Backup download (备用http链接)
     wget -c http://www.imeta.science/github/EasyAmplicon/pacbio/seq/HY1R1.fq.gz -O seq/HY1R1.fq.gz
     # 按实验设计编号批量下载并改名
@@ -88,11 +93,8 @@
     # Decompress the Silva database. You need to download it from the official website or the Baidu Net Disk (https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315; db/amplicon/silva).
     # 解压Silva数据库，需自行从官网或百度网盘 (https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315; db/amplicon/silva) 下载
 
-    # Save SILVA_138.2_SSURef_NR99_tax_modified.fasta to ${db}/usearch/
-    # 将SILVA数据库SILVA_138.2_SSURef_NR99_tax_modified.fasta保存在${db}/usearch/
-
-    # Save silva_nr99_v138.1_train_DADA2.fa.gz to ${db}/DADA2/
-    # 将SILVA数据库silva_nr99_v138.1_train_DADA2.fa.gz保存在${db}/DADA2/
+    # Save silva_nr99_v138.1_train_DADA2.fa.gz to db/amplicon/dada2
+    # 将SILVA数据库silva_nr99_v138.1_train_DADA2.fa.gz保存在db/amplicon/dada2
 
     # Save other optional databases to ${db}/usearch/, for example:
     # 将其他可选数据库从百度网盘 (https://pan.baidu.com/s/1Ikd_47HHODOqC3Rcx6eJ6Q?pwd=0315; db/amplicon/usearch)保存到db/amplicon/usearch/目录，例如：
@@ -122,7 +124,6 @@
 
 ## 3. Cut primers and quality control切除引物与质控
 
-    conda activate easyamplicon2
     # Cutadapt to remove adapters: "forward_primer...reverse_primer", ~12s
     # Cutadapt去除接头："前向引物...反向引物", 12s
     # 引物错误率控制<10%，job任务数0为自动选择，去掉末匹配引物，剩余~243M
@@ -247,7 +248,6 @@
     # For fungal ITS data, please use the otutab_filter_nonFungi.R script to filter only fungi.
     # 真菌ITS数据，请改用otutab_filter_nonFungi.R脚本，只筛选真菌
 
-    # 切换到windows git bash中运行，改名termianl为git，运行21-24行初始化
     Rscript ${db}/script/otutab_filter_nonBac.R -h # Display parameter description / 显示参数说明
     Rscript ${db}/script/otutab_filter_nonBac.R \
       --input result/raw/otutab.txt \
@@ -311,7 +311,7 @@
     # 可指定输入文件、抽样量和随机数，输出抽平表result/otutab_rare.txt和多样性alpha/vegan.txt
     mkdir -p result/alpha
     Rscript ${db}/script/otutab_rare.R --input result/otutab.txt \
-      --depth 6800 --seed 1 \
+      --depth 6845 --seed 1 \
       --normalize result/otutab_rare.txt \
       --output result/alpha/vegan.txt
     usearch -otutab_stats result/otutab_rare.txt \
@@ -469,15 +469,13 @@
   # 注意： 安装DADA2时，控制台可能会出现大量的编译和安装信息，请耐心等待其完成。如果遇到问题，请根据提示信息检查您的R语言环境或网络连接。
 ```
 
-       db="/d/db/EasyMicrobiome"
-       # Rscript ${db}/script/DADA2_PB.R -h
-       TAXONOMY_DB="/d/db/amplicon/dada2/silva_nr99_v138.1_train_DADA2.fa.gz"
+       Rscript ${db}/script/DADA2_PB.R -h
        Rscript ${db}/script/DADA2_PB.R \
            --input_dir seq/ \
            --output_dir temp/dada2 \
            --metadata_file result/metadata.txt \
-           --taxonomy_db ${TAXONOMY_DB} \
-           --threads 8
+           --taxonomy_db /mnt/d/db/amplicon/dada2/silva_nr99_v138.1_train_DADA2.fa.gz \
+           --threads 4
 
 # PICRUSt2 Functional Prediction (功能预测)
 
@@ -607,7 +605,6 @@
 
     ### Method 1. Use IQ-TREE to quickly build an ML phylogenetic tree, takes 2m.
     ### 方法1. 利用IQ-TREE快速构建ML进化树，2m
-    rm -rf iqtree
     mkdir -p iqtree
     iqtree -s otus_aligned.fas \
     -bb 1000 -redo -alrt 1000 -nt AUTO \
