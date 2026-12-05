@@ -794,19 +794,14 @@
     wd=/mnt/d/amplicon/result/faprotax/
     mkdir -p ${wd} && cd ${wd}
     # 设置脚本目录
-    sd=/mnt/d/EasyMicrobiome/script/FAPROTAX_1.2.7
+    sd=/mnt/d/db/EasyMicrobiome/script/FAPROTAX_1.2.12
 
-    ### 1. 软件安装
+    ### 1. 软件测试
     # 注：软件已经下载至 EasyMicrobiome/script目录，在qiime2环境下运行可满足依赖关系
-    #(可选)下载软件新版本，以1.2.7版为例， 2023/7/14更新数据库
-    #wget -c https://pages.uoregon.edu/slouca/LoucaLab/archive/FAPROTAX/SECTION_Download/MODULE_Downloads/CLASS_Latest%20release/UNIT_FAPROTAX_1.2.7/FAPROTAX_1.2.7.zip
-    #解压
-    #unzip FAPROTAX_1.2.7.zip
     #新建一个python3环境并配置依赖关系，或进入qiime2 python3环境
-    conda activate qiime2-amplicon-2024.2
-    # source /home/silico_biotech/miniconda3/envs/qiime2/bin/activate
+    conda activate rachis-qiime2-2026.10
     #测试是否可运行，弹出帮助即正常工作
-    python $sd/collapse_table.py
+    python $sd/collapse_table.py -h
 
     ### 2. 制作输入OTU表
     #txt转换为biom json格式
@@ -841,7 +836,7 @@
     cd ${wd}/result
     bugbase=${sd}/BugBase
     rm -rf bugbase/
-    # 脚本已经优化适合R4.0，biom包更新为biomformat
+    # 脚本已经优化适合R4.0，biom包更新为biomformat; update otu.contribution*.r show_guide to show.legend
     Rscript ${bugbase}/bin/run.bugbase.r -L ${bugbase} \
       -i gg/otutab.txt -m metadata.txt -c Group -o bugbase/
 
