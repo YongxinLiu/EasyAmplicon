@@ -212,19 +212,19 @@ Calculate whether each variable in the metadata has a significant impact on the 
 head(metadata,n=2)
 
 # Explanation rate of variables仅查看分组对群落的解释
-adonis_var <- adonis (as.dist(distance_mat) ~ Group, data = metadata, by=NULL, parallel=4)
-adonis_var$aov.tab
-write.table(adonis_var$aov.tab, file="beta/adonis_var_group.txt", append = F, sep="\t", quote=F, row.names=T, col.names=T)
+adonis_var <- adonis2 (as.dist(distance_mat) ~ Group, data = metadata, by=NULL, parallel=4)
+aov.tab = as.data.frame(adonis_var)
+write.table(aov.tab, file="beta/adonis_var_group.txt", append = F, sep="\t", quote=F, row.names=T, col.names=T)
 
 # 计算Group, Date, Site三类变量及交互对群落结构差异的解释
-adonis_var <- adonis (as.dist(distance_mat) ~ Group*Date*Site, data = metadata, by=NULL, parallel=4)
-adonis_var$aov.tab
+adonis_var <- adonis2 (as.dist(distance_mat) ~ Group*Date*Site, data = metadata, by=NULL, parallel=4)
+aov.tab = as.data.frame(adonis_var)
 # 变量不能重合，否则无效。如本次Date与Site一致，所以Site无结果
 
 # 计算Group和Site的解释率
-adonis_var <- adonis (as.dist(distance_mat) ~ Group*Site, data = metadata, by=NULL, parallel=4)
-adonis_var$aov.tab
-write.table(adonis_var$aov.tab, file="beta/adonis_var.txt", append = F, sep="\t", quote=F, row.names=T, col.names=T)
+adonis_var <- adonis2(as.dist(distance_mat) ~ Group*Site, data = metadata, by="terms", parallel=4)
+aov.tab = as.data.frame(adonis_var)
+write.table(aov.tab, file="beta/adonis_var.txt", append = F, sep="\t", quote=F, row.names=T, col.names=T)
 ```
 
 
@@ -287,7 +287,7 @@ Combo plots to published-ready figure
 
 ```{r div_combo, fig.show='asis', fig.width=8, fig.height=7.5, dpi=72}
 library(cowplot)
-(p0 = plot_grid(p1, p2, p3, p4, p5, p6, labels = c("A", "B", "C", "D", "E", "F"), ncol = 2))
+(p0 = plot_grid(p1, p2, p3, p4, p5, p6, labels = c("(A)", "(B)", "(C)", "(D)", "(E)", "(F)"), ncol = 2))
 ggsave("diversity.pdf", p0, width = width * 2, height = height * 3, units = "mm")
 ```
 
